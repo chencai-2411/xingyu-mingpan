@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a1c">
+<title>星语命盘 · 今日运势</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="starfield" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <h1>星语命盘</h1>
+        <p>先看今日，再问内心</p>
+      </div>
+    </div>
+    <span class="date-pill" id="dateText"></span>
+  </header>
+
+  <main>
+    <!-- 首页 -->
+    <section class="view active" id="view-home">
+      <section class="fortune-card">
+        <div class="fortune-head">
+          <div>
+            <div class="fortune-date">今日运势</div>
+            <div class="fortune-ganzhi" id="ganZhi"></div>
+          </div>
+          <div class="fortune-star">✦</div>
+        </div>
+
+        <div class="zodiac-box">
+          <div class="zodiac-head">
+            <span>我的星座 <b id="zodiacName">--</b></span>
+            <span class="zodiac-dates" id="zodiacDates"></span>
+          </div>
+          <div class="zodiac-grid" id="zodiacGrid"></div>
+        </div>
+
+        <h2 class="fortune-title">今日能量</h2>
+        <div class="score-row">
+          <span class="score" id="score">--</span>
+          <span class="score-unit">/ 100</span>
+          <span class="stars" id="stars">☆☆☆☆☆</span>
+          <span class="level" id="level">--</span>
+        </div>
+        <p class="fortune-summary" id="fortuneSummary">正在读取今日星象…</p>
+
+        <div class="bars">
+          <div class="bar-row"><span class="bar-label">事业</span><div class="bar-track"><div class="bar-fill" id="careerBar"></div></div><span class="bar-num" id="careerNum">--</span></div>
+          <div class="bar-row"><span class="bar-label">情感</span><div class="bar-track"><div class="bar-fill teal" id="loveBar"></div></div><span class="bar-num" id="loveNum">--</span></div>
+          <div class="bar-row"><span class="bar-label">财运</span><div class="bar-track"><div class="bar-fill lav" id="moneyBar"></div></div><span class="bar-num" id="moneyNum">--</span></div>
+        </div>
+
+        <div class="lucky-grid">
+          <div class="lucky-cell"><span>今日主星</span><b id="starName">--</b></div>
+          <div class="lucky-cell"><span>幸运色</span><b id="luckyColor">--</b></div>
+          <div class="lucky-cell"><span>幸运数字</span><b id="luckyNumber">--</b></div>
+          <div class="lucky-cell"><span>幸运方位</span><b id="luckyDir">--</b></div>
+        </div>
+
+        <div class="yiji-row">
+          <div class="yiji-line"><span class="tag-yi">宜</span><div class="chips" id="yiChips"></div></div>
+          <div class="yiji-line"><span class="tag-ji">忌</span><div class="chips" id="jiChips"></div></div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- 塔罗 -->
+    <section class="view" id="view-tarot">
+      <div class="top-mini">
+        <div>
+          <h2>塔罗</h2>
+          <p>把问题交给牌面，让答案慢慢浮现</p>
+        </div>
+        <button class="ghost-btn small" id="historyBtn" type="button" aria-label="查看历史记录">◷ 历史</button>
+      </div>
+
+      <nav class="stepper" aria-label="占卜步骤">
+        <div class="step active" data-step="1"><span class="dot">1</span><span>提问</span></div>
+        <div class="step" data-step="2"><span class="dot">2</span><span>选阵</span></div>
+        <div class="step" data-step="3"><span class="dot">3</span><span>抽牌</span></div>
+        <div class="step" data-step="4"><span class="dot">4</span><span>解读</span></div>
+      </nav>
+
+      <section class="panel" id="setupPanel">
+        <div class="section-title">
+          <span class="section-no">01</span>
+          <div>
+            <h2>你心里想问什么？</h2>
+            <p>问题越具体，牌面回应越清晰</p>
+          </div>
+        </div>
+        <div class="question-box">
+          <textarea id="questionInput" maxlength="120" rows="3" placeholder="例如：我接下来三个月的事业会有什么变化？"></textarea>
+          <div class="question-meta">
+            <span class="hint" id="questionHint">请写下你想问的问题</span>
+            <span class="counter"><span id="charCount">0</span>/120</span>
+          </div>
+        </div>
+        <div class="chips" id="sampleChips">
+          <button type="button" data-q="我该不该换一份工作？">我该不该换一份工作？</button>
+          <button type="button" data-q="这段关系接下来会如何发展？">这段关系接下来会如何发展？</button>
+          <button type="button" data-q="近期怎样才能提升财运？">近期怎样才能提升财运？</button>
+        </div>
+        <div class="section-title spaced">
+          <span class="section-no">02</span>
+          <div>
+            <h2>选择一个牌阵</h2>
+            <p>不同牌阵，看问题的角度不同</p>
+          </div>
+        </div>
+        <div class="spread-list" id="spreadList"></div>
+        <button class="primary-btn" id="startBtn" type="button"><span>洗牌并开始抽牌</span><span class="arrow">→</span></button>
+        <p class="soft-note">静下心来，想着你的问题，然后亲手选出牌。</p>
+      </section>
+
+      <section class="panel hidden" id="deckPanel">
+        <div class="section-title">
+          <span class="section-no">03</span>
+          <div>
+            <h2>从牌堆里选牌</h2>
+            <p id="deckHint">牌堆正在洗牌…</p>
+          </div>
+        </div>
+        <div class="pick-bar">
+          <div class="pick-progress"><span id="pickCount">0</span><span class="dim"> / <span id="pickTotal">3</span> 张</span></div>
+          <div class="pick-actions">
+            <button class="ghost-btn small" id="undoPickBtn" type="button">撤回</button>
+            <button class="ghost-btn small" id="reshuffleBtn" type="button">重新洗牌</button>
+          </div>
+        </div>
+        <div class="deck-stage">
+          <div class="deck-fan" id="deckGrid"></div>
+          <p class="deck-swipe-hint" id="deckSwipeHint">✦ 左右滑动浏览 · 轻点任意一张抽出 ✦</p>
+        </div>
+        <div class="picked-strip" id="pickedStrip"></div>
+        <button class="primary-btn hidden" id="flipBtn" type="button"><span>翻开牌面</span><span class="arrow">✦</span></button>
+        <button class="ghost-btn wide hidden" id="backToSetupBtn" type="button">返回修改问题</button>
+      </section>
+
+      <section class="panel hidden" id="resultPanel">
+        <div class="section-title">
+          <span class="section-no">04</span>
+          <div>
+            <h2>牌面与解读</h2>
+            <p id="resultMeta">正在感应牌面…</p>
+          </div>
+        </div>
+        <div class="spread-grid" id="spreadGrid"></div>
+        <p class="tap-hint hidden" id="tapHint">✦ 点击上方任意一张牌，可查看原牌意与结合解读</p>
+        <div class="reading hidden" id="readingBlock"></div>
+        <div class="action-row hidden" id="resultActions">
+          <button class="ghost-btn" id="againBtn" type="button">重新抽牌</button>
+          <button class="ghost-btn" id="copyBtn" type="button">复制解读</button>
+        </div>
+        <p class="soft-note hidden" id="disclaimer">塔罗解读用于自我探索与娱乐参考，不构成任何现实决策的唯一依据。</p>
+      </section>
+
+      <footer class="footer">✦ &nbsp; 相信你的直觉，也记得珍惜当下 &nbsp; ✦</footer>
+    </section>
+
+    <!-- 紫薇历 -->
+    <section class="view" id="view-ziwei">
+      <div class="top-mini">
+        <div>
+          <h2>紫薇历</h2>
+          <p>以日期与星曜，照见此刻的处境</p>
+        </div>
+        <button class="ghost-btn small" id="zHistoryBtn" type="button" aria-label="查看历史记录">◷ 历史</button>
+      </div>
+
+      <nav class="stepper" aria-label="推演步骤">
+        <div class="step active" data-step="1"><span class="dot">1</span><span>起念</span></div>
+        <div class="step" data-step="2"><span class="dot">2</span><span>观盘</span></div>
+        <div class="step" data-step="3"><span class="dot">3</span><span>解读</span></div>
+      </nav>
+
+      <section class="panel" id="zSetupPanel">
+        <div class="section-title">
+          <span class="section-no">01</span>
+          <div>
+            <h2>选定日期与时辰</h2>
+            <p>紫薇历按所选时间起盘，默认今天</p>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>日期</span><input type="date" id="zDateInput"></label>
+          <label class="field"><span>时辰</span><select id="zHourInput"></select></label>
+        </div>
+        <div class="section-title spaced">
+          <span class="section-no">02</span>
+          <div>
+            <h2>写下你想问的事 <small>（可留空）</small></h2>
+            <p>填写则结合问题解读，留空则查看完整盘象</p>
+          </div>
+        </div>
+        <div class="question-box">
+          <textarea id="zQuestionInput" maxlength="120" rows="2" placeholder="例如：这个月该不该主动争取新的项目？"></textarea>
+          <div class="question-meta">
+            <span class="hint" id="zQuestionHint">可留空，直接查看完整紫薇盘</span>
+            <span class="counter"><span id="zCharCount">0</span>/120</span>
+          </div>
+        </div>
+        <div class="chips" id="zSampleChips">
+          <button type="button" data-q="这个月该不该主动争取新的项目？">这个月该不该主动争取新的项目？</button>
+          <button type="button" data-q="我和家人之间的关系如何缓和？">我和家人之间的关系如何缓和？</button>
+          <button type="button" data-q="近期财运有哪些需要注意的地方？">近期财运有哪些需要注意的地方？</button>
+        </div>
+        <button class="primary-btn" id="zCastBtn" type="button"><span>推演紫薇历</span><span class="arrow">→</span></button>
+        <p class="soft-note">留空问题可直接看完整盘象；写下问题则会结合星曜给出针对性答案。</p>
+      </section>
+
+      <section class="panel hidden" id="zChartPanel">
+        <div class="section-title">
+          <span class="section-no">03</span>
+          <div>
+            <h2>你的紫薇盘</h2>
+            <p id="zChartMeta">正在排盘…</p>
+          </div>
+        </div>
+        <div class="chart-card" id="zChartCard"></div>
+        <div class="reading" id="zReadingBlock"></div>
+        <div class="action-row">
+          <button class="ghost-btn" id="zAgainBtn" type="button">重新推演</button>
+          <button class="ghost-btn" id="zCopyBtn" type="button">复制解读</button>
+        </div>
+        <p class="soft-note">紫薇历解读用于自我探索与娱乐参考，不构成任何现实决策的唯一依据。</p>
+      </section>
+
+      <footer class="footer">✦ &nbsp; 星曜有常，人心可转 &nbsp; ✦</footer>
+    </section>
+  </main>
+</div>
+
+<div class="modal hidden" id="historyModal">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-sheet history-sheet" role="dialog" aria-modal="true" aria-label="历史记录">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head">
+      <h3>占卜记录</h3>
+      <div class="head-actions">
+        <button class="ghost-btn tiny" id="clearHistoryBtn" type="button">清空记录</button>
+        <button class="icon-btn" id="closeHistoryBtn" type="button" aria-label="关闭">✕</button>
+      </div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="cardModal">
+  <div class="modal-backdrop" data-close-card="1"></div>
+  <div class="modal-sheet card-sheet" role="dialog" aria-modal="true" aria-label="卡牌详解">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head">
+      <h3>卡牌详解</h3>
+      <button class="icon-btn" id="closeCardModalBtn" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div id="cardModalBody"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="zHistoryModal">
+  <div class="modal-backdrop" data-close-ziwei-history="1"></div>
+  <div class="modal-sheet history-sheet" role="dialog" aria-modal="true" aria-label="紫薇历历史记录">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head">
+      <h3>紫薇历记录</h3>
+      <div class="head-actions">
+        <button class="ghost-btn tiny" id="zClearHistoryBtn" type="button">清空记录</button>
+        <button class="icon-btn" id="zCloseHistoryBtn" type="button" aria-label="关闭">✕</button>
+      </div>
+    </div>
+    <div class="history-list" id="zHistoryList"></div>
+  </div>
+</div>
+
+<div class="toast" id="zToast"></div>
+
+<nav class="bottom-nav" aria-label="主导航">
+  <button class="tab active" type="button" data-view="home"><span class="tab-icon">✧</span><span>首页</span></button>
+  <button class="tab" type="button" data-view="tarot"><span class="tab-icon">♬</span><span>塔罗</span></button>
+  <button class="tab" type="button" data-view="ziwei"><span class="tab-icon">☾</span><span>紫薇历</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/*__HOME_JS__*/
+</script>
+<script>
+/*__TAROT_JS__*/
+</script>
+<script>
+/*__ZIWEI_JS__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var tabs = document.querySelectorAll('.bottom-nav .tab');
+  var views = document.querySelectorAll('.view');
+  function closeAllModals() {
+    var modals = document.querySelectorAll('.modal');
+    for (var m = 0; m < modals.length; m++) modals[m].classList.add('hidden');
+  }
+  function show(name) {
+    closeAllModals();
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.toggle('active', views[i].id === 'view-' + name);
+    }
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].classList.toggle('active', tabs[j].getAttribute('data-view') === name);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].addEventListener('click', function () { show(this.getAttribute('data-view')); });
+  }
+  var goBtns = document.querySelectorAll('[data-go]');
+  for (var g = 0; g < goBtns.length; g++) {
+    goBtns[g].addEventListener('click', function () { show(this.getAttribute('data-go')); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a1c">
+<title>星语命盘 · 今日运势</title>
+<style>
+:root {
+  --bg: #0d0a1c;
+  --bg-2: #171232;
+  --gold: #e9c46a;
+  --gold-soft: #f5dfa6;
+  --teal: #7fc7d6;
+  --lav: #b9a5ff;
+  --text: #f6f1ff;
+  --muted: #b9b2d4;
+  --line: rgba(233, 196, 106, .22);
+  --card-face: #faf5ea;
+  --card-ink: #2f2647;
+  --nav-h: calc(60px + env(safe-area-inset-bottom));
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px; line-height: 1.6; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, textarea, input, select { font: inherit; }
+button { color: inherit; }
+
+.starfield {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 8%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1px 1px at 78% 12%, rgba(233,196,106,.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 32% 26%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 88% 38%, rgba(127,199,214,.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 18% 52%, rgba(185,165,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 62% 62%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 8% 78%, rgba(233,196,106,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 72% 88%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1px 1px at 48% 94%, rgba(127,199,214,.5), transparent 60%),
+    linear-gradient(180deg, #191334 0%, #15102a 42%, #0d0a1c 100%);
+}
+
+.app { width: 100%; max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom)); }
+.hidden { display: none !important; }
+
+.app-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 40px; height: 40px; flex: 0 0 40px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 21px; color: var(--gold);
+  background: linear-gradient(145deg, rgba(233,196,106,.18), rgba(185,165,255,.08));
+  border: 1px solid rgba(233,196,106,.35);
+  box-shadow: 0 0 22px rgba(233,196,106,.12);
+}
+.brand h1 { margin: 0; font-family: "Songti SC", "STSong", serif; font-size: 20px; font-weight: 600; letter-spacing: 2px; }
+.brand p { margin: 1px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.date-pill, .today-tag { flex: 0 0 auto; font-size: 11px; color: var(--gold-soft); padding: 5px 10px; border-radius: 999px; background: rgba(233,196,106,.1); border: 1px solid rgba(233,196,106,.28); }
+
+.view { display: none; }
+.view.active { display: block; animation: fadeOnly .35s ease both; }
+@keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 首页 */
+.fortune-card {
+  padding: 19px; border-radius: 20px;
+  background: linear-gradient(155deg, rgba(233,196,106,.15), rgba(127,199,214,.08) 55%, rgba(185,165,255,.08));
+  border: 1px solid rgba(233,196,106,.32);
+  box-shadow: 0 18px 46px rgba(0,0,0,.3);
+}
+.fortune-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fortune-date { font-size: 12px; color: var(--gold-soft); letter-spacing: 1px; }
+.fortune-ganzhi { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.fortune-star {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 23px; color: var(--gold);
+  background: radial-gradient(circle, rgba(233,196,106,.25), rgba(233,196,106,.05) 70%);
+  border: 1px solid rgba(233,196,106,.45); box-shadow: 0 0 24px rgba(233,196,106,.18);
+}
+.zodiac-box { margin: 2px 0 18px; padding: 12px; border-radius: 14px; background: rgba(10,7,26,.36); border: 1px solid rgba(233,196,106,.18); }
+.zodiac-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+.zodiac-head b { color: var(--gold-soft); font-weight: 600; }
+.zodiac-dates { color: var(--muted); font-size: 10px; }
+.zodiac-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.zodiac-chip { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); border-radius: 10px; padding: 7px 0 6px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: .2s; }
+.zodiac-chip .z-symbol { font-size: 16px; line-height: 1; }
+.zodiac-chip .z-name { font-size: 9px; white-space: nowrap; }
+.zodiac-chip.active { color: #2a1e08; background: linear-gradient(160deg, #ffe6a8, var(--gold)); border-color: #ffeec2; box-shadow: 0 2px 12px rgba(233,196,106,.3); }
+.fortune-title { margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+.score-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+.score { font-family: Georgia, serif; font-size: 46px; line-height: 1; color: var(--gold); text-shadow: 0 0 18px rgba(233,196,106,.28); }
+.score-unit { font-size: 12px; color: var(--muted); }
+.stars { margin-left: auto; font-size: 13px; letter-spacing: 2px; color: var(--gold-soft); }
+.level { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(127,199,214,.14); color: var(--teal); }
+.fortune-summary { margin: 0 0 16px; font-size: 13px; color: #e8e1f7; line-height: 1.7; }
+.bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.bar-row { display: grid; grid-template-columns: 34px 1fr 28px; align-items: center; gap: 8px; }
+.bar-label { font-size: 12px; color: var(--muted); }
+.bar-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--gold), #ffe6a8); transition: width .8s ease; }
+.bar-fill.teal { background: linear-gradient(90deg, var(--teal), #b8ecf4); }
+.bar-fill.lav { background: linear-gradient(90deg, var(--lav), #e0d6ff); }
+.bar-num { font-size: 12px; text-align: right; color: var(--gold-soft); }
+.lucky-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.lucky-cell { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.lucky-cell span { display: block; font-size: 10px; color: var(--muted); }
+.lucky-cell b { display: block; font-size: 14px; color: var(--gold-soft); margin-top: 2px; }
+.yiji-row { display: flex; flex-direction: column; gap: 9px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.09); }
+.yiji-line { display: flex; align-items: flex-start; gap: 9px; }
+.tag-yi, .tag-ji { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.tag-yi { color: #173d2a; background: #9ad6b0; }
+.tag-ji { color: #4a1c22; background: #e7a0a6; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.chips button, .chips span { border: 1px solid rgba(233,196,106,.25); background: rgba(233,196,106,.08); color: var(--gold-soft); border-radius: 999px; padding: 5px 10px; font-size: 11px; line-height: 1.35; }
+.chips button { cursor: pointer; }
+.yiji-line .chips span { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); color: #e2ddf1; }
+.section-label { margin: 22px 2px 10px; font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+.module-grid { display: flex; flex-direction: column; gap: 12px; }
+.module-card {
+  display: block; text-decoration: none; color: inherit; padding: 16px; border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.1); transition: transform .18s ease, border-color .18s ease;
+}
+.module-card:active { transform: scale(.985); border-color: rgba(233,196,106,.45); }
+.module-top { display: flex; align-items: center; gap: 12px; }
+.module-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(233,196,106,.1); border: 1px solid rgba(233,196,106,.25); }
+.module-icon.ziwei { background: rgba(127,199,214,.1); border-color: rgba(127,199,214,.28); }
+.module-icon svg { width: 30px; height: 30px; }
+.module-tag { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); }
+.module-name { margin: 1px 0 0; font-size: 16px; font-family: "Songti SC", "STSong", serif; }
+.module-desc { margin: 10px 0; font-size: 12px; color: var(--muted); line-height: 1.65; }
+.module-enter { font-size: 11px; color: var(--gold-soft); display: flex; align-items: center; gap: 6px; }
+.module-enter span { font-size: 15px; }
+
+/* 通用面板 */
+.panel { margin-bottom: 16px; }
+.section-title { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.section-title.spaced { margin-top: 22px; }
+.section-no { flex: 0 0 auto; font-family: Georgia, serif; font-size: 11px; color: var(--gold); padding-top: 4px; letter-spacing: 1px; }
+.section-title h2 { margin: 0; font-size: 16px; font-family: "Songti SC", "STSong", serif; font-weight: 600; letter-spacing: .5px; }
+.section-title h2 small { font-size: 11px; font-family: inherit; font-weight: 400; color: var(--teal); letter-spacing: 0; }
+.section-title p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+.question-box {
+  padding: 10px 12px 8px; border-radius: 14px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+}
+.question-box textarea { width: 100%; min-height: 70px; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; line-height: 1.6; }
+.question-box textarea::placeholder { color: #817a9e; }
+.question-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); padding: 6px 2px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.hint.error { color: #f0a3a8; }
+.counter { color: var(--gold-soft); }
+.shake { animation: shake .36s ease; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.primary-btn, .ghost-btn {
+  border: 0; border-radius: 13px; cursor: pointer; transition: transform .16s ease, opacity .16s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.primary-btn {
+  width: 100%; min-height: 48px; margin-top: 14px; padding: 0 16px;
+  font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #2a1e08;
+  background: linear-gradient(135deg, #f3d58d, var(--gold));
+  box-shadow: 0 10px 26px rgba(233,196,106,.18);
+}
+.primary-btn .arrow { font-size: 17px; }
+.ghost-btn { min-height: 42px; padding: 0 16px; font-size: 13px; color: var(--gold-soft); background: rgba(233,196,106,.08); border: 1px solid rgba(233,196,106,.28); }
+.ghost-btn.small { min-height: 34px; padding: 0 12px; font-size: 11px; }
+.ghost-btn.wide { width: 100%; margin-top: 12px; }
+.primary-btn:active, .ghost-btn:active { transform: scale(.98); opacity: .9; }
+.soft-note { margin: 10px 2px 0; font-size: 11px; color: var(--muted); text-align: center; }
+.action-row { display: flex; gap: 10px; margin-top: 14px; }
+.action-row .ghost-btn { flex: 1; padding: 0 8px; }
+.footer { text-align: center; font-size: 10px; color: #6d6689; padding: 14px 0 2px; letter-spacing: .5px; }
+
+/* 步骤 */
+.stepper { display: flex; gap: 4px; margin-bottom: 16px; padding: 7px; border-radius: 13px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
+.step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: #746e8e; }
+.step .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); }
+.step.active { color: var(--gold-soft); }
+.step.active .dot { color: #2a1e08; background: var(--gold); border-color: var(--gold); font-weight: 700; }
+.step.done { color: var(--teal); }
+.step.done .dot { color: var(--teal); border-color: rgba(127,199,214,.5); }
+
+/* 塔罗 */
+.top-mini { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.top-mini h2 { margin: 0; font-size: 18px; font-family: "Songti SC", "STSong", serif; letter-spacing: 1px; }
+.top-mini p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+.icon-btn { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; border: 1px solid rgba(233,196,106,.3); background: rgba(233,196,106,.08); color: var(--gold-soft); cursor: pointer; display: grid; place-items: center; font-size: 15px; }
+.icon-clock { font-size: 18px; }
+.spread-list { display: flex; flex-direction: column; gap: 8px; }
+.spread-item {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 13px;
+  text-align: left; cursor: pointer; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+}
+.spread-item.selected { background: rgba(233,196,106,.12); border-color: rgba(233,196,106,.55); }
+.spread-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; color: var(--gold); background: rgba(233,196,106,.12); }
+.spread-info { flex: 1; min-width: 0; }
+.spread-info strong { display: block; font-size: 13px; font-weight: 600; }
+.spread-info small { display: block; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spread-count { font-size: 10px; color: var(--gold-soft); white-space: nowrap; }
+.spread-check { width: 14px; font-size: 11px; color: var(--gold); text-align: center; }
+.pick-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.pick-progress { font-family: Georgia, serif; font-size: 18px; color: var(--gold); }
+.pick-progress .dim { font-family: inherit; font-size: 11px; color: var(--muted); }
+.pick-actions { display: flex; gap: 7px; }
+.deck-stage { display: flex; flex-direction: column; align-items: center; padding: 10px 0 4px; }
+.deck-swipe-hint { font-size: 11px; color: var(--gold-soft); margin: 14px 0 0; text-align: center; letter-spacing: .3px; }
+.deck-fan {
+  --fan-card-w: clamp(66px, 18.5vw, 86px);
+  position: relative; width: 100%; height: 306px; margin: 4px auto 2px;
+  display: flex; align-items: center;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none;
+  padding: 20px calc(50% - var(--fan-card-w) / 2) 40px;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x;
+  user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+}
+.deck-fan::-webkit-scrollbar { display: none; }
+.deck-fan .fan-card {
+  position: relative; flex: 0 0 auto; width: var(--fan-card-w);
+  aspect-ratio: 2 / 3; margin-left: -20px;
+  border-radius: 7px; overflow: hidden; cursor: pointer;
+  transform-origin: 50% 96%; will-change: transform;
+  transition: transform .38s cubic-bezier(.2,.7,.2,1), opacity .38s ease;
+  box-shadow: 0 10px 22px rgba(0,0,0,.45), 0 0 0 1px rgba(233,196,106,.16);
+}
+.deck-fan .fan-card:first-child { margin-left: 0; }
+.deck-fan .fan-card .card-inner, .deck-fan .fan-card .card-back { width: 100%; height: 100%; }
+.deck-fan .fan-card:hover { filter: brightness(1.13); }
+.deck-fan .fan-card.fly-out {
+  opacity: 0; pointer-events: none; z-index: 45 !important;
+  transform: translateY(-78px) rotate(var(--fly-rot, -8deg)) scale(1.08) !important;
+  transition: transform .42s ease-in, opacity .42s ease-in;
+}
+.deck-fan.settling .fan-card { transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .35s ease; }
+.deck-fan .fan-card.entering { animation: fanEnter .42s ease both; }
+@keyframes fanEnter { from { opacity: 0; transform: translateY(30px) scale(.7); } to { opacity: 1; } }
+.picked-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; min-height: 28px; margin-top: 6px; }
+.picked-mini {
+  width: 24px; height: 34px; border-radius: 5px; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: var(--gold);
+  background: linear-gradient(150deg, #2b2152, #1a1436); border: 1px solid rgba(233,196,106,.5);
+  box-shadow: 0 2px 8px rgba(0,0,0,.3); animation: popIn .28s ease both; animation-delay: calc(var(--i) * .04s);
+}
+@keyframes popIn { from { transform: translateY(6px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.tarot-card { position: relative; width: 100%; aspect-ratio: 2 / 3; perspective: 1100px; cursor: pointer; transition: transform .18s ease, opacity .2s ease; }
+.tarot-card:active { transform: scale(.95); }
+.tarot-card.disabled { opacity: .34; cursor: default; }
+.tarot-card.selected { transform: translateY(-5px); }
+.tarot-card.selected::after {
+  content: attr(data-pick); position: absolute; top: -6px; right: -6px; z-index: 3;
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: #2a1e08; background: var(--gold); border: 1px solid #fff3d0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+.card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .95s cubic-bezier(.2,.72,.18,1); transform-origin: 50% 50%; }
+.tarot-card.flipped .card-inner { transform: rotateY(180deg); }
+/* 3D 翻牌：翻转时整张牌抬升、透视放大、带高光扫过 */
+.spread-grid .tarot-card.turning { z-index: 6; }
+.spread-grid .tarot-card.turning .card-inner { animation: cardTurn 1.05s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes cardTurn {
+  0%   { transform: rotateY(0deg) translateZ(0) scale(1); }
+  28%  { transform: rotateY(48deg) translateZ(34px) scale(1.07); }
+  55%  { transform: rotateY(104deg) translateZ(46px) scale(1.1); }
+  78%  { transform: rotateY(158deg) translateZ(26px) scale(1.04); }
+  100% { transform: rotateY(180deg) translateZ(0) scale(1); }
+}
+.spread-grid .tarot-card.turning::after {
+  content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: 9px;
+  background: linear-gradient(105deg, transparent 34%, rgba(255,255,255,.6) 50%, transparent 66%);
+  background-size: 260% 100%; background-position: 100% 0; opacity: 0;
+  animation: flipGlare 1.05s ease-in-out both;
+}
+@keyframes flipGlare { 0%,18% { opacity: 0; background-position: 100% 0; } 46% { opacity: .85; } 82%,100% { opacity: 0; background-position: -60% 0; } }
+.card-back, .card-front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8px; overflow: hidden; transform: translateZ(.6px); }
+.card-front { transform: rotateY(180deg) translateZ(.6px); }
+.card-back {
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 50%, rgba(233,196,106,.16) 0 18%, transparent 19%), repeating-linear-gradient(45deg, rgba(233,196,106,.08) 0 1px, transparent 1px 9px), linear-gradient(150deg, #2b2152, #1a1436 60%, #241a49);
+  border: 1px solid rgba(233,196,106,.45);
+  box-shadow: inset 0 0 0 3px rgba(15,10,35,.8), inset 0 0 0 4px rgba(233,196,106,.3), 0 4px 12px rgba(0,0,0,.35);
+}
+.back-art { width: 74%; display: grid; place-items: center; }
+.back-art svg { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.card-front {
+  transform: rotateY(180deg) translateZ(.6px);
+  background: linear-gradient(160deg, #fffdf7, var(--card-face) 70%, #f0e7d5);
+  border: 1px solid #e6cf9a;
+  box-shadow: inset 0 0 0 3px #fffdf7, inset 0 0 0 4px rgba(203,163,82,.55), 0 5px 16px rgba(0,0,0,.35);
+  color: var(--card-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6% 4%; text-align: center;
+}
+.face-content { display: flex; flex-direction: column; align-items: center; width: 100%; transition: transform .3s; }
+.tarot-card.reversed .face-content { transform: rotate(180deg); }
+.cat-art { width: 90%; max-width: 128px; margin: 0 auto; }
+.cat-art svg { width: 100%; height: auto; display: block; image-rendering: pixelated; shape-rendering: crispEdges; }
+.card-name { font-family: "Zpix", "Fusion Pixel 12px", "Songti SC", "STSong", serif; font-size: clamp(9px, 2.6vw, 12px); font-weight: 700; margin-top: 3%; line-height: 1.2; letter-spacing: .3px; }
+.card-num { font-family: Georgia, serif; font-size: 8px; color: #9a7b45; margin-top: 4px; letter-spacing: .5px; }
+.orientation-badge { position: absolute; top: 5px; left: 5px; z-index: 2; font-size: 9px; padding: 1px 5px; border-radius: 5px; background: rgba(47,38,71,.1); color: #6d5c8c; }
+.spread-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 8px; margin-top: 4px; }
+.spread-grid.single { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 230px; margin-inline: auto; }
+.spread-grid.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 310px; margin-inline: auto; }
+.slot { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.slot-label { font-size: 10px; text-align: center; color: var(--gold-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spread-grid .tarot-card { cursor: pointer; }
+.tap-hint { text-align: center; font-size: 11px; color: var(--gold-soft); margin: 12px 0 0; }
+
+/* 解读 */
+.reading { margin-top: 20px; animation: fadeIn .6s ease both; }
+.reading-block { padding: 14px; margin-bottom: 12px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); }
+.reading-block.summary { border-color: rgba(233,196,106,.32); background: linear-gradient(145deg, rgba(233,196,106,.11), rgba(255,255,255,.035)); }
+.reading-block.answer { border-color: rgba(127,199,214,.38); background: linear-gradient(145deg, rgba(127,199,214,.13), rgba(255,255,255,.035)); }
+.reading-block h3 { margin: 0 0 9px; font-size: 13px; font-family: "Songti SC", "STSong", serif; color: var(--gold-soft); letter-spacing: 1px; }
+.reading-block h3 .rb-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-right: 7px; border-radius: 6px; background: rgba(233,196,106,.16); color: var(--gold-soft); font-family: inherit; font-size: 11px; letter-spacing: 0; vertical-align: 1px; }
+.reading-block.conclusion { border-color: rgba(127,199,214,.35); background: linear-gradient(145deg, rgba(127,199,214,.11), rgba(255,255,255,.03)); }
+.reading-block .rb-para { margin-top: 8px !important; }
+.reading-block p { margin: 0; font-size: 12.5px; color: #e8e1f7; line-height: 1.75; }
+.detail-item { border-left: 2px solid rgba(233,196,106,.45); padding-left: 11px; margin-bottom: 13px; cursor: pointer; }
+.detail-item:last-child { margin-bottom: 0; }
+.detail-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.detail-pos { font-size: 10px; color: var(--teal); background: rgba(127,199,214,.12); padding: 2px 7px; border-radius: 6px; }
+.detail-name { font-size: 13px; font-weight: 600; }
+.detail-orient { font-size: 10px; color: #9ad6b0; }
+.detail-orient.rev { color: #e7a0a6; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 5px; }
+.tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(185,165,255,.12); color: #d8cffb; }
+.detail-text { font-size: 12px !important; }
+.advice-list { margin: 0; padding-left: 19px; }
+.advice-list li { font-size: 12.5px; color: #e8e1f7; line-height: 1.7; margin-bottom: 6px; }
+.advice-list li:last-child { margin-bottom: 0; }
+.star-line { display: flex; flex-direction: column; gap: 1px; margin-bottom: 9px; }
+.star-line strong { font-size: 12px; color: var(--gold-soft); }
+.star-line span { font-size: 12px; color: #ded7ef; }
+.yiji { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.yiji .good b { color: #9ad6b0; margin-right: 6px; }
+.yiji .bad b { color: #e7a0a6; margin-right: 6px; }
+
+/* 弹层 */
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(5,3,14,.52); backdrop-filter: blur(2px); }
+.modal-sheet {
+  position: relative; width: 100%; max-width: 520px; max-height: 84vh; overflow-y: auto;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; background: #191334; border: 1px solid rgba(233,196,106,.26);
+  box-shadow: 0 -20px 50px rgba(0,0,0,.45); animation: sheetUp .28s ease both;
+}
+@keyframes sheetUp { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+.sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(233,196,106,.4); margin: 0 auto 10px; flex: 0 0 auto; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex: 0 0 auto; }
+.modal-head h3 { margin: 0; font-size: 15px; font-family: "Songti SC", "STSong", serif; letter-spacing: 1px; }
+.head-actions { display: flex; align-items: center; gap: 8px; }
+.ghost-btn.tiny { min-height: 30px; padding: 0 10px; font-size: 11px; }
+.history-sheet { display: flex; flex-direction: column; overflow: hidden; }
+.history-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 0; overflow-y: auto; min-height: 0; flex: 1 1 auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.history-item { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+.h-top { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.h-q { font-size: 13px; font-weight: 600; margin-top: 5px; }
+.h-cards { font-size: 11px; color: var(--gold-soft); margin-top: 3px; }
+.h-summary { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+.empty-history { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 0; }
+.card-detail-head { display: flex; align-items: center; gap: 13px; padding-bottom: 13px; border-bottom: 1px solid rgba(255,255,255,.09); }
+.card-detail-head .mini-card { width: 66px; flex: 0 0 66px; }
+.card-detail-head .mini-card .card-name { font-size: 9px; }
+.card-detail-title h4 { margin: 0 0 4px; font-size: 16px; font-family: "Songti SC", "STSong", serif; }
+.card-detail-title .sub { font-size: 11px; color: var(--muted); line-height: 1.7; }
+.card-detail-title .sub b { color: var(--gold-soft); }
+.detail-section { margin-top: 14px; }
+.detail-section h5 { margin: 0 0 8px; font-size: 12px; color: var(--gold-soft); letter-spacing: 1px; }
+.meaning-row { padding: 10px 11px; margin-bottom: 8px; border-radius: 11px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+.meaning-row.current { background: rgba(233,196,106,.12); border-color: rgba(233,196,106,.42); }
+.m-head { display: flex; align-items: center; justify-content: space-between; }
+.m-label { font-size: 12px; font-weight: 600; }
+.m-flag { font-size: 9px; color: #2a1e08; background: var(--gold); padding: 1px 6px; border-radius: 999px; }
+.m-keys { font-size: 11px; color: var(--gold-soft); margin: 3px 0; }
+.meaning-row p { margin: 0; font-size: 11.5px; color: #ded7ef; line-height: 1.7; }
+.context-box { padding: 11px; border-radius: 11px; background: linear-gradient(145deg, rgba(127,199,214,.11), rgba(185,165,255,.07)); border: 1px solid rgba(127,199,214,.25); }
+.context-q { display: block; font-size: 10px; color: var(--teal); margin-bottom: 6px; }
+.context-box p { margin: 0; font-size: 12px; line-height: 1.75; color: #e8e1f7; }
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 10px); z-index: 200; max-width: 80%; padding: 9px 16px; border-radius: 999px; background: rgba(24,18,48,.96); border: 1px solid rgba(233,196,106,.35); color: var(--gold-soft); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 紫薇历 */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--muted); }
+.field input, .field select { width: 100%; min-height: 42px; padding: 0 10px; border-radius: 11px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: var(--text); outline: none; font-size: 12px; }
+.field input:focus, .field select:focus { border-color: rgba(127,199,214,.55); }
+.field select option { background: #191334; }
+.chart-card { padding: 13px; border-radius: 16px; background: linear-gradient(155deg, rgba(127,199,214,.11), rgba(185,165,255,.07)); border: 1px solid rgba(127,199,214,.28); }
+.chart-info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.chart-info div { font-size: 10px; color: var(--muted); }
+.chart-info b { display: block; font-size: 12px; color: var(--text); margin-top: 2px; }
+.palace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.palace { min-height: 60px; padding: 7px 5px; border-radius: 9px; background: rgba(10,8,24,.45); border: 1px solid rgba(255,255,255,.09); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.palace.focus { background: rgba(233,196,106,.14); border-color: rgba(233,196,106,.55); box-shadow: inset 0 0 14px rgba(233,196,106,.08); }
+.p-name { font-size: 10px; color: var(--muted); }
+.palace.focus .p-name { color: var(--gold-soft); }
+.p-star { font-size: 10px; color: var(--gold-soft); margin-top: 3px; line-height: 1.4; }
+.p-empty { font-size: 12px; color: #4e4868; margin-top: 4px; }
+.p-mark { font-size: 9px; color: #e7a0a6; margin-top: 2px; }
+
+/* 底部导航 */
+.bottom-nav {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 520px; z-index: 90;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+  background: rgba(15,11,32,.94); border-top: 1px solid rgba(233,196,106,.2);
+  backdrop-filter: blur(12px);
+}
+.tab { border: 0; background: transparent; cursor: pointer; padding: 5px 0 4px; border-radius: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #857e9f; font-size: 10px; }
+.tab .tab-icon { font-size: 18px; line-height: 1; }
+.tab.active { color: var(--gold-soft); background: rgba(233,196,106,.09); }
+.tab.active .tab-icon { color: var(--gold); filter: drop-shadow(0 0 8px rgba(233,196,106,.35)); }
+
+@media (max-width: 360px) {
+  .app { padding-left: 12px; padding-right: 12px; }
+  .deck-grid { gap: 6px; }
+  .lucky-grid { gap: 6px; }
+  .palace { min-height: 54px; }
+}
+@media (min-width: 521px) {
+  .app { padding-top: 26px; }
+  .bottom-nav { border-radius: 16px 16px 0 0; }
+}
+
+/* 紧凑布局：尽量让各步骤在一屏内完成 */
+.app { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(var(--nav-h) + 18px); }
+.app-head { margin-bottom: 12px; }
+.brand-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; font-size: 19px; }
+.brand h1 { font-size: 18px; }
+.fortune-card { padding: 15px; }
+.fortune-head { margin-bottom: 10px; }
+.fortune-star { width: 42px; height: 42px; font-size: 20px; }
+.zodiac-box { margin: 0 0 12px; padding: 10px; }
+.zodiac-chip { padding: 5px 0 4px; }
+.zodiac-chip .z-symbol { font-size: 14px; }
+.fortune-title { font-size: 14px; }
+.score { font-size: 40px; }
+.fortune-summary { margin-bottom: 11px; line-height: 1.6; }
+.bars { gap: 8px; margin-bottom: 12px; }
+.lucky-grid { gap: 7px; margin-bottom: 11px; }
+.lucky-cell { padding: 8px 10px; }
+.yiji-row { gap: 7px; padding-top: 10px; }
+.panel { margin-bottom: 12px; }
+.section-title { margin-bottom: 9px; }
+.section-title.spaced { margin-top: 14px; }
+.section-title h2 { font-size: 15px; }
+.question-box textarea { min-height: 58px; }
+.stepper { margin-bottom: 12px; padding: 6px; }
+.top-mini { margin-bottom: 10px; }
+.spread-list { gap: 7px; }
+.spread-item { padding: 9px 11px; }
+.spread-icon { width: 30px; height: 30px; flex-basis: 30px; }
+.primary-btn { min-height: 44px; margin-top: 11px; }
+.soft-note { margin-top: 8px; }
+.deck-fan { height: 250px; padding: 14px calc(50% - var(--fan-card-w) / 2) 30px; --fan-card-w: clamp(62px, 17vw, 80px); }
+.deck-swipe-hint { margin-top: 9px; }
+.tap-hint { margin-top: 9px; }
+.reading { margin-top: 13px; }
+.reading-block { padding: 12px; margin-bottom: 9px; }
+.reading-block p { line-height: 1.65; }
+.footer { padding: 9px 0 0; }
+.chart-card { padding: 11px; }
+.chart-info { gap: 6px; margin-bottom: 9px; }
+.palace { min-height: 54px; padding: 6px 4px; }
+.chips button, .chips span { padding: 4px 9px; }
+
+/* 弹层停在底部导航上边缘，不再被导航遮挡 */
+.modal { bottom: var(--nav-h); z-index: 120; }
+.modal-sheet { max-height: calc(100vh - var(--nav-h) - 12px); }
+.toast { bottom: calc(var(--nav-h) + 16px); }
+
+</style>
+</head>
+<body>
+<div class="starfield" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <h1>星语命盘</h1>
+        <p>先看今日，再问内心</p>
+      </div>
+    </div>
+    <span class="date-pill" id="dateText"></span>
+  </header>
+
+  <main>
+    <!-- 首页 -->
+    <section class="view active" id="view-home">
+      <section class="fortune-card">
+        <div class="fortune-head">
+          <div>
+            <div class="fortune-date">今日运势</div>
+            <div class="fortune-ganzhi" id="ganZhi"></div>
+          </div>
+          <div class="fortune-star">✦</div>
+        </div>
+
+        <div class="zodiac-box">
+          <div class="zodiac-head">
+            <span>我的星座 <b id="zodiacName">--</b></span>
+            <span class="zodiac-dates" id="zodiacDates"></span>
+          </div>
+          <div class="zodiac-grid" id="zodiacGrid"></div>
+        </div>
+
+        <h2 class="fortune-title">今日能量</h2>
+        <div class="score-row">
+          <span class="score" id="score">--</span>
+          <span class="score-unit">/ 100</span>
+          <span class="stars" id="stars">☆☆☆☆☆</span>
+          <span class="level" id="level">--</span>
+        </div>
+        <p class="fortune-summary" id="fortuneSummary">正在读取今日星象…</p>
+
+        <div class="bars">
+          <div class="bar-row"><span class="bar-label">事业</span><div class="bar-track"><div class="bar-fill" id="careerBar"></div></div><span class="bar-num" id="careerNum">--</span></div>
+          <div class="bar-row"><span class="bar-label">情感</span><div class="bar-track"><div class="bar-fill teal" id="loveBar"></div></div><span class="bar-num" id="loveNum">--</span></div>
+          <div class="bar-row"><span class="bar-label">财运</span><div class="bar-track"><div class="bar-fill lav" id="moneyBar"></div></div><span class="bar-num" id="moneyNum">--</span></div>
+        </div>
+
+        <div class="lucky-grid">
+          <div class="lucky-cell"><span>今日主星</span><b id="starName">--</b></div>
+          <div class="lucky-cell"><span>幸运色</span><b id="luckyColor">--</b></div>
+          <div class="lucky-cell"><span>幸运数字</span><b id="luckyNumber">--</b></div>
+          <div class="lucky-cell"><span>幸运方位</span><b id="luckyDir">--</b></div>
+        </div>
+
+        <div class="yiji-row">
+          <div class="yiji-line"><span class="tag-yi">宜</span><div class="chips" id="yiChips"></div></div>
+          <div class="yiji-line"><span class="tag-ji">忌</span><div class="chips" id="jiChips"></div></div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- 塔罗 -->
+    <section class="view" id="view-tarot">
+      <div class="top-mini">
+        <div>
+          <h2>塔罗</h2>
+          <p>把问题交给牌面，让答案慢慢浮现</p>
+        </div>
+        <button class="ghost-btn small" id="historyBtn" type="button" aria-label="查看历史记录">◷ 历史</button>
+      </div>
+
+      <nav class="stepper" aria-label="占卜步骤">
+        <div class="step active" data-step="1"><span class="dot">1</span><span>提问</span></div>
+        <div class="step" data-step="2"><span class="dot">2</span><span>选阵</span></div>
+        <div class="step" data-step="3"><span class="dot">3</span><span>抽牌</span></div>
+        <div class="step" data-step="4"><span class="dot">4</span><span>解读</span></div>
+      </nav>
+
+      <section class="panel" id="setupPanel">
+        <div class="section-title">
+          <span class="section-no">01</span>
+          <div>
+            <h2>你心里想问什么？</h2>
+            <p>问题越具体，牌面回应越清晰</p>
+          </div>
+        </div>
+        <div class="question-box">
+          <textarea id="questionInput" maxlength="120" rows="3" placeholder="例如：我接下来三个月的事业会有什么变化？"></textarea>
+          <div class="question-meta">
+            <span class="hint" id="questionHint">请写下你想问的问题</span>
+            <span class="counter"><span id="charCount">0</span>/120</span>
+          </div>
+        </div>
+        <div class="chips" id="sampleChips">
+          <button type="button" data-q="我该不该换一份工作？">我该不该换一份工作？</button>
+          <button type="button" data-q="这段关系接下来会如何发展？">这段关系接下来会如何发展？</button>
+          <button type="button" data-q="近期怎样才能提升财运？">近期怎样才能提升财运？</button>
+        </div>
+        <div class="section-title spaced">
+          <span class="section-no">02</span>
+          <div>
+            <h2>选择一个牌阵</h2>
+            <p>不同牌阵，看问题的角度不同</p>
+          </div>
+        </div>
+        <div class="spread-list" id="spreadList"></div>
+        <button class="primary-btn" id="startBtn" type="button"><span>洗牌并开始抽牌</span><span class="arrow">→</span></button>
+        <p class="soft-note">静下心来，想着你的问题，然后亲手选出牌。</p>
+      </section>
+
+      <section class="panel hidden" id="deckPanel">
+        <div class="section-title">
+          <span class="section-no">03</span>
+          <div>
+            <h2>从牌堆里选牌</h2>
+            <p id="deckHint">牌堆正在洗牌…</p>
+          </div>
+        </div>
+        <div class="pick-bar">
+          <div class="pick-progress"><span id="pickCount">0</span><span class="dim"> / <span id="pickTotal">3</span> 张</span></div>
+          <div class="pick-actions">
+            <button class="ghost-btn small" id="undoPickBtn" type="button">撤回</button>
+            <button class="ghost-btn small" id="reshuffleBtn" type="button">重新洗牌</button>
+          </div>
+        </div>
+        <div class="deck-stage">
+          <div class="deck-fan" id="deckGrid"></div>
+          <p class="deck-swipe-hint" id="deckSwipeHint">✦ 左右滑动浏览 · 轻点任意一张抽出 ✦</p>
+        </div>
+        <div class="picked-strip" id="pickedStrip"></div>
+        <button class="primary-btn hidden" id="flipBtn" type="button"><span>翻开牌面</span><span class="arrow">✦</span></button>
+        <button class="ghost-btn wide hidden" id="backToSetupBtn" type="button">返回修改问题</button>
+      </section>
+
+      <section class="panel hidden" id="resultPanel">
+        <div class="section-title">
+          <span class="section-no">04</span>
+          <div>
+            <h2>牌面与解读</h2>
+            <p id="resultMeta">正在感应牌面…</p>
+          </div>
+        </div>
+        <div class="spread-grid" id="spreadGrid"></div>
+        <p class="tap-hint hidden" id="tapHint">✦ 点击上方任意一张牌，可查看原牌意与结合解读</p>
+        <div class="reading hidden" id="readingBlock"></div>
+        <div class="action-row hidden" id="resultActions">
+          <button class="ghost-btn" id="againBtn" type="button">重新抽牌</button>
+          <button class="ghost-btn" id="copyBtn" type="button">复制解读</button>
+        </div>
+        <p class="soft-note hidden" id="disclaimer">塔罗解读用于自我探索与娱乐参考，不构成任何现实决策的唯一依据。</p>
+      </section>
+
+      <footer class="footer">✦ &nbsp; 相信你的直觉，也记得珍惜当下 &nbsp; ✦</footer>
+    </section>
+
+    <!-- 紫薇历 -->
+    <section class="view" id="view-ziwei">
+      <div class="top-mini">
+        <div>
+          <h2>紫薇历</h2>
+          <p>以日期与星曜，照见此刻的处境</p>
+        </div>
+        <button class="ghost-btn small" id="zHistoryBtn" type="button" aria-label="查看历史记录">◷ 历史</button>
+      </div>
+
+      <nav class="stepper" aria-label="推演步骤">
+        <div class="step active" data-step="1"><span class="dot">1</span><span>起念</span></div>
+        <div class="step" data-step="2"><span class="dot">2</span><span>观盘</span></div>
+        <div class="step" data-step="3"><span class="dot">3</span><span>解读</span></div>
+      </nav>
+
+      <section class="panel" id="zSetupPanel">
+        <div class="section-title">
+          <span class="section-no">01</span>
+          <div>
+            <h2>选定日期与时辰</h2>
+            <p>紫薇历按所选时间起盘，默认今天</p>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field"><span>日期</span><input type="date" id="zDateInput"></label>
+          <label class="field"><span>时辰</span><select id="zHourInput"></select></label>
+        </div>
+        <div class="section-title spaced">
+          <span class="section-no">02</span>
+          <div>
+            <h2>写下你想问的事 <small>（可留空）</small></h2>
+            <p>填写则结合问题解读，留空则查看完整盘象</p>
+          </div>
+        </div>
+        <div class="question-box">
+          <textarea id="zQuestionInput" maxlength="120" rows="2" placeholder="例如：这个月该不该主动争取新的项目？"></textarea>
+          <div class="question-meta">
+            <span class="hint" id="zQuestionHint">可留空，直接查看完整紫薇盘</span>
+            <span class="counter"><span id="zCharCount">0</span>/120</span>
+          </div>
+        </div>
+        <div class="chips" id="zSampleChips">
+          <button type="button" data-q="这个月该不该主动争取新的项目？">这个月该不该主动争取新的项目？</button>
+          <button type="button" data-q="我和家人之间的关系如何缓和？">我和家人之间的关系如何缓和？</button>
+          <button type="button" data-q="近期财运有哪些需要注意的地方？">近期财运有哪些需要注意的地方？</button>
+        </div>
+        <button class="primary-btn" id="zCastBtn" type="button"><span>推演紫薇历</span><span class="arrow">→</span></button>
+        <p class="soft-note">留空问题可直接看完整盘象；写下问题则会结合星曜给出针对性答案。</p>
+      </section>
+
+      <section class="panel hidden" id="zChartPanel">
+        <div class="section-title">
+          <span class="section-no">03</span>
+          <div>
+            <h2>你的紫薇盘</h2>
+            <p id="zChartMeta">正在排盘…</p>
+          </div>
+        </div>
+        <div class="chart-card" id="zChartCard"></div>
+        <div class="reading" id="zReadingBlock"></div>
+        <div class="action-row">
+          <button class="ghost-btn" id="zAgainBtn" type="button">重新推演</button>
+          <button class="ghost-btn" id="zCopyBtn" type="button">复制解读</button>
+        </div>
+        <p class="soft-note">紫薇历解读用于自我探索与娱乐参考，不构成任何现实决策的唯一依据。</p>
+      </section>
+
+      <footer class="footer">✦ &nbsp; 星曜有常，人心可转 &nbsp; ✦</footer>
+    </section>
+  </main>
+</div>
+
+<div class="modal hidden" id="historyModal">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-sheet history-sheet" role="dialog" aria-modal="true" aria-label="历史记录">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head">
+      <h3>占卜记录</h3>
+      <div class="head-actions">
+        <button class="ghost-btn tiny" id="clearHistoryBtn" type="button">清空记录</button>
+        <button class="icon-btn" id="closeHistoryBtn" type="button" aria-label="关闭">✕</button>
+      </div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="cardModal">
+  <div class="modal-backdrop" data-close-card="1"></div>
+  <div class="modal-sheet card-sheet" role="dialog" aria-modal="true" aria-label="卡牌详解">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head">
+      <h3>卡牌详解</h3>
+      <button class="icon-btn" id="closeCardModalBtn" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div id="cardModalBody"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="zHistoryModal">
+  <div class="modal-backdrop" data-close-ziwei-history="1"></div>
+  <div class="modal-sheet history-sheet" role="dialog" aria-modal="true" aria-label="紫薇历历史记录">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head">
+      <h3>紫薇历记录</h3>
+      <div class="head-actions">
+        <button class="ghost-btn tiny" id="zClearHistoryBtn" type="button">清空记录</button>
+        <button class="icon-btn" id="zCloseHistoryBtn" type="button" aria-label="关闭">✕</button>
+      </div>
+    </div>
+    <div class="history-list" id="zHistoryList"></div>
+  </div>
+</div>
+
+<div class="toast" id="zToast"></div>
+
+<nav class="bottom-nav" aria-label="主导航">
+  <button class="tab active" type="button" data-view="home"><span class="tab-icon">✧</span><span>首页</span></button>
+  <button class="tab" type="button" data-view="tarot"><span class="tab-icon">♬</span><span>塔罗</span></button>
+  <button class="tab" type="button" data-view="ziwei"><span class="tab-icon">☾</span><span>紫薇历</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var STARS = ['紫微', '天机', '太阳', '武曲', '天同', '廉贞', '天府', '太阴', '贪狼', '巨门', '天相', '天梁', '七杀', '破军'];
+  var STAR_LINES = [
+    '统筹与担当，适合定方向、掌大局。', '机敏与谋划，利于调整策略。', '光明与付出，主动表达会被看见。',
+    '执行与结果，适合推进落实。', '温和有福，宜放缓节奏、修补关系。', '才艺与情感，需分清好感与责任。',
+    '稳重包容，善于守成与管理资源。', '细腻积累，适合长期经营与内在梳理。', '机会与欲望都强，记得设好边界。',
+    '专业与深挖，开口前多核实一次。', '协调辅佐，配合他人也能成事。', '贵人与原则，容易得到指点。',
+    '果断突破，适合打破僵局。', '破旧立新，关键是做好收尾。'
+  ];
+
+  var ZODIACS = [
+    { name: '白羊座', symbol: '♈', dates: '3.21–4.19', element: '火', line: '行动力被点亮，适合抢先起步，但记得先想三步再迈步。', career: '主动争取会拿到发言权', love: '直球表达反而更讨喜', money: '别为一时冲动买单' },
+    { name: '金牛座', symbol: '♉', dates: '4.20–5.20', element: '土', line: '稳定感来自按部就班，今天的耐心会换来实在回报。', career: '把细节打磨到位就是优势', love: '用陪伴代替猜测', money: '适合做长期规划' },
+    { name: '双子座', symbol: '♊', dates: '5.21–6.21', element: '风', line: '信息流动很快，你的联络与表达会成为关键节点。', career: '多线沟通带来新机会', love: '有趣的对话胜过漂亮话', money: '比价之后再下手' },
+    { name: '巨蟹座', symbol: '♋', dates: '6.22–7.22', element: '水', line: '直觉与照顾欲同时增强，先照顾好自己的情绪。', career: '团队里你的安抚很珍贵', love: '安全感来自真诚的回应', money: '为家人预留一笔预算' },
+    { name: '狮子座', symbol: '♌', dates: '7.23–8.22', element: '火', line: '聚光灯会自动落到你身上，大方展现但不张扬。', career: '主导一个项目会更有成就感', love: '热情要留给值得的人', money: '体面消费适度就好' },
+    { name: '处女座', symbol: '♍', dates: '8.23–9.22', element: '土', line: '条理与复盘是你的武器，把复杂的事拆小就顺了。', career: '查漏补缺带来专业口碑', love: '别用挑剔代替关心', money: '记账会让你更安心' },
+    { name: '天秤座', symbol: '♎', dates: '9.23–10.23', element: '风', line: '平衡感回归，适合协调关系、做出让各方舒服的选择。', career: '合作谈判容易达成共识', love: '优雅的让步更有魅力', money: '避免为面子超额支出' },
+    { name: '天蝎座', symbol: '♏', dates: '10.24–11.22', element: '水', line: '洞察力很强，适合处理需要深挖与专注的事务。', career: '看穿关键点就能一击命中', love: '坦诚比试探更长久', money: '别被情绪带着投资' },
+    { name: '射手座', symbol: '♐', dates: '11.23–12.21', element: '火', line: '远方与新知识在召唤，保持好奇但别忽略眼前承诺。', career: '拓展视野带来新方向', love: '给彼此留一点空间', money: '为旅行或学习留预算' },
+    { name: '摩羯座', symbol: '♑', dates: '12.22–1.19', element: '土', line: '目标感稳定，今天适合把长期计划往前挪一小步。', career: '踏实推进比空谈更有效', love: '用行动证明可靠', money: '稳健配置更合适' },
+    { name: '水瓶座', symbol: '♒', dates: '1.20–2.18', element: '风', line: '独特想法容易被听见，试着把创意落到可执行 step。', career: '新点子会得到支持', love: '保持独立也保持连接', money: '关注新的理财方式' },
+    { name: '双鱼座', symbol: '♓', dates: '2.19–3.20', element: '水', line: '感受力细腻，适合创作与疗愈，也要分清想象与现实。', career: '灵感型工作需要安静环境', love: '温柔会收到回响', money: '别因心软而破费' }
+  ];
+  var ELEMENT_COLORS = { 火: ['朱砂', '琥珀', '暖橙'], 土: ['竹青', '月白', '岩灰'], 风: ['银灰', '黛蓝', '雾白'], 水: ['藕粉', '藤紫', '海蓝'] };
+  var ELEMENT_DIRS = { 火: ['南方', '东南'], 土: ['东北', '西南'], 风: ['西方', '西北'], 水: ['北方', '东方'] };
+  var YI = ['主动沟通', '整理计划', '学习新知', '整理空间', '与人协作', '出门走动', '复盘过去', '储蓄规划', '表达想法', '早睡休息', '请教他人', '尝试新事物'];
+  var JI = ['冲动决定', '过度承诺', '熬夜耗神', '反复试探', '情绪化表达', '盲目消费', '拖延回避', '与人争执'];
+  var ZODIAC_KEY = 'xingyu_zodiac_v1';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function zodiacIndexByDate(m, d) {
+    var cuts = [20, 19, 21, 20, 21, 22, 23, 23, 23, 24, 23, 22]; // 每月进入下一星座的日
+    var idx = m - 1;
+    if (d >= cuts[idx]) idx = (idx + 1) % 12;
+    // idx 0..11 对应 摩羯 起的月序，需映射到 白羊 起
+    return (idx + 9) % 12;
+  }
+
+  function savedZodiac() {
+    try {
+      var v = Number(localStorage.getItem(ZODIAC_KEY));
+      if (v >= 0 && v < 12) return v;
+    } catch (e) { /* 忽略 */ }
+    var now = new Date();
+    return zodiacIndexByDate(now.getMonth() + 1, now.getDate());
+  }
+
+  function renderZodiacPicker(selected) {
+    $('zodiacGrid').innerHTML = ZODIACS.map(function (z, i) {
+      return '<button type="button" class="zodiac-chip' + (i === selected ? ' active' : '') + '" data-z="' + i + '" aria-pressed="' + (i === selected) + '">' +
+        '<span class="z-symbol">' + z.symbol + '</span><span class="z-name">' + z.name.replace('座', '') + '</span></button>';
+    }).join('');
+    $('zodiacName').textContent = ZODIACS[selected].symbol + ' ' + ZODIACS[selected].name;
+    $('zodiacDates').textContent = ZODIACS[selected].dates;
+  }
+
+  function buildFortune(zi) {
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    var dayNum = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    var yearStem = ((y - 4) % 10 + 10) % 10;
+    var yearBranch = ((y - 4) % 12 + 12) % 12;
+    var dayStem = ((dayNum + 4) % 10 + 10) % 10;
+    var dayBranch = ((dayNum + 4) % 12 + 12) % 12;
+    var starIdx = ((dayNum + 5 + zi) % 14 + 14) % 14;
+    var z = ZODIACS[zi];
+    var seed = dayNum + zi * 17;
+
+    var score = 60 + (seed % 35);
+    var career = 50 + ((seed * 7 + zi * 3) % 47);
+    var love = 50 + ((seed * 11 + zi * 5) % 47);
+    var money = 48 + ((seed * 13 + zi * 2) % 49);
+
+    var level = score >= 88 ? '大吉' : (score >= 78 ? '吉' : (score >= 68 ? '平顺' : '宜守'));
+    var starCount = Math.max(1, Math.round(score / 20));
+    var stars = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+
+    var tone = score >= 85 ? '整体能量明亮，适合把想做的事往前推一步。' :
+      (score >= 75 ? '节奏稳中有进，按计划走会有不错的结果。' :
+        (score >= 65 ? '整体平顺，适合把精力放在整理与确认上。' : '能量偏内收，先处理手边最确定的那件事。'));
+    var summary = '作为' + z.name + '，今日' + STARS[starIdx] + '当值。' + STAR_LINES[starIdx] + z.line + tone +
+      ' 事业上' + z.career + '；情感上' + z.love + '；财务上' + z.money + '。';
+
+    var colors = ELEMENT_COLORS[z.element];
+    var dirs = ELEMENT_DIRS[z.element];
+    return {
+      dateText: y + '年' + m + '月' + d + '日 · ' + WEEKDAYS[now.getDay()],
+      ganZhi: STEMS[yearStem] + BRANCHES[yearBranch] + '年 · ' + STEMS[dayStem] + BRANCHES[dayBranch] + '日',
+      star: STARS[starIdx],
+      score: score,
+      level: level,
+      stars: stars,
+      summary: summary,
+      career: career,
+      love: love,
+      money: money,
+      color: colors[seed % colors.length],
+      number: 1 + ((seed + zi * 3) % 9),
+      dir: dirs[seed % dirs.length],
+      yi: [YI[seed % YI.length], YI[(seed + 5) % YI.length], YI[(seed + 9) % YI.length]],
+      ji: [JI[seed % JI.length], JI[(seed + 3) % JI.length]]
+    };
+  }
+
+  function render() {
+    var zi = savedZodiac();
+    renderZodiacPicker(zi);
+    var f = buildFortune(zi);
+    $('dateText').textContent = f.dateText;
+    $('ganZhi').textContent = f.ganZhi;
+    $('score').textContent = f.score;
+    $('level').textContent = f.level;
+    $('stars').textContent = f.stars;
+    $('fortuneSummary').textContent = f.summary;
+    $('starName').textContent = f.star;
+
+    $('careerBar').style.width = f.career + '%';
+    $('loveBar').style.width = f.love + '%';
+    $('moneyBar').style.width = f.money + '%';
+    $('careerNum').textContent = f.career;
+    $('loveNum').textContent = f.love;
+    $('moneyNum').textContent = f.money;
+
+    $('luckyColor').textContent = f.color;
+    $('luckyNumber').textContent = f.number;
+    $('luckyDir').textContent = f.dir;
+
+    $('yiChips').innerHTML = f.yi.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+    $('jiChips').innerHTML = f.ji.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+  }
+
+  $('zodiacGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-z]');
+    if (!btn) return;
+    var zi = Number(btn.getAttribute('data-z'));
+    try { localStorage.setItem(ZODIAC_KEY, String(zi)); } catch (err) { /* 忽略 */ }
+    render();
+  });
+
+  render();
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 塔罗牌数据：22 张大阿尔卡那 ---------- */
+  var MAJOR = [
+    ['0', '愚者', '✧', ['新的开始', '自由', '信任直觉'], ['鲁莽', '逃避', '方向不明'],
+      '一段崭新的旅程正在展开。放下过重的包袱，以开放的心踏出第一步，即使前路未明，尝试本身就带着礼物。',
+      '你可能过于冲动，或迟迟不敢出发。先确认自己真正想去的方向，避免漫无目的地消耗能量。'],
+    ['I', '魔术师', '✦', ['创造', '资源齐备', '行动力'], ['操纵', '浪费才能', '目标模糊'],
+      '你手中已经有了实现目标所需的资源，关键在于把它们组织起来并真正开始。清晰地表达意图，会让机会主动靠近。',
+      '能力被分散或用在错误的地方，小心华而不实的承诺；回到最朴素的起点重新整理一次。'],
+    ['II', '女祭司', '☾', ['直觉', '内在智慧', '静观'], ['忽视直觉', '困惑', '隐瞒'],
+      '答案暂时不在外部。安静下来，留意那些反复出现的感受与梦境，你的内在已经知道方向。',
+      '外界的噪音盖过了直觉，或因害怕真相而回避。给自己独处的时间，别急着下结论。'],
+    ['III', '女皇', '❀', ['丰盛', '滋养', '感性'], ['过度依赖', '停滞', '自我忽视'],
+      '这是一个孕育与生长的阶段。照顾好自己和身边的人，让创造力在松弛的状态里自然流动。',
+      '付出过多或滋养不足，都可能让生长停滞。先补足自己的能量，再谈照顾别人。'],
+    ['IV', '皇帝', '♜', ['秩序', '责任', '结构'], ['控制欲', '僵化', '缺乏纪律'],
+      '建立清晰的规则与边界，会让局面变得可控。承担起该承担的部分，你就拥有推进的底气。',
+      '过度控制或缺乏约束都会带来麻烦。把标准定得刚柔并济，关系与事情才有空间。'],
+    ['V', '教皇', '✝', ['传统', '指引', '学习'], ['教条', '反叛', '错误建议'],
+      '向有经验的人请教，或回到经过验证的方法上，会省下不少弯路。信念此时是你的支点。',
+      '别盲从权威，也别为了反对而反对。分辨哪些建议真适合你，再决定要不要听。'],
+    ['VI', '恋人', '♡', ['结合', '选择', '价值观一致'], ['失衡', '犹豫', '错误选择'],
+      '关于关系或重要选择，这条路指向价值观的一致。诚实地面对自己的心意，选择会变得清晰。',
+      '天平有些倾斜，可能是回避了关键对话。先弄清自己真正看重什么，再做决定。'],
+    ['VII', '战车', '♞', ['意志', '前进', '胜利'], ['失去方向', '急躁', '内耗'],
+      '目标明确时，你的意志力足以突破阻碍。握紧缰绳，把力量朝着一个方向使。',
+      '力量正在互相抵消，越急越难前进。先停下来自我校准，再重新出发。'],
+    ['VIII', '力量', '∞', ['勇气', '耐心', '温柔的坚定'], ['自我怀疑', '退缩', '情绪失控'],
+      '真正的力量不是压制，而是温柔地坚持。用耐心与自己的不安相处，你会发现自己比想象中稳。',
+      '情绪开始牵着决定走，自我怀疑也在消耗你。先照顾好状态，再处理事情。'],
+    ['IX', '隐者', '✦', ['独处', '内省', '寻求真理'], ['孤立', '逃避', '固执'],
+      '暂时退后一步并不是认输。带着问题独处，你会找到更贴近本心的答案。',
+      '独处变成了隔绝，或你只在自己的思路里打转。适当向可信的人打开一点门。'],
+    ['X', '命运之轮', '☸', ['转机', '循环', '时机'], ['停滞', '抗拒改变', '运势低'],
+      '变化的齿轮开始转动，某个等待已久的时机正在靠近。保持弹性，顺势而为。',
+      '你可能在抗拒一个必然的变化。越是紧抓旧有模式，越容易感到停滞。'],
+    ['XI', '正义', '⚖', ['公平', '真相', '理性决定'], ['偏见', '不公', '逃避责任'],
+      '事实会说话。以客观、诚实的方式面对权衡，做出经得起检验的决定。',
+      '信息可能不完整，或有情绪在左右判断。先厘清事实与责任，再谈对错。'],
+    ['XII', '倒吊人', '⌛', ['换位思考', '暂停', '新视角'], ['无谓等待', '拖延', '固执'],
+      '当下的停顿并非浪费。换个角度看，你会发现原本卡住的地方其实有别的出口。',
+      '等待已经变成消耗，坚持的也许只是面子。问问自己，这份付出还值得吗？'],
+    ['XIII', '死神', '☠', ['结束与转化', '蜕变', '放下'], ['抗拒改变', '停滞', '恐惧失去'],
+      '一个阶段正在真正结束。允许它结束，新的生长才有空间。蜕变往往从放手开始。',
+      '你正紧紧抓住已经不再适用的东西。面对失去的恐惧，比失去本身更拖住你。'],
+    ['XIV', '节制', '♒', ['平衡', '耐心', '调和'], ['失衡', '极端', '急躁'],
+      '把节奏放慢，让不同的部分慢慢调和。恰到好处的分寸，比猛烈推进更有效。',
+      '生活或情绪出现失衡，容易走向极端。先做一件让节奏回到中间的小事。'],
+    ['XV', '恶魔', '♆', ['束缚', '欲望', '执著'], ['挣脱', '觉醒', '面对阴影'],
+      '某些习惯或关系正在占用你的能量。看清什么是真正困住你的，才有机会松绑。',
+      '锁链正在松动。你已经开始意识到问题所在，下一步是把觉察变成行动。'],
+    ['XVI', '高塔', '♜', ['突变', '真相揭露', '瓦解'], ['拖延的危机', '内在崩塌', '回避冲突'],
+      '旧的结构正在被真相拆除，虽然冲击不小，但它清掉了不再稳固的部分。',
+      '危机被暂时拖延，或内在已经先塌了一角。与其被动等待，不如主动面对。'],
+    ['XVII', '星星', '✶', ['希望', '疗愈', '灵感'], ['失望', '信心不足', '迷失'],
+      '经历过波动之后，希望重新亮起。保持信念，你正在被温柔地引导着往前走。',
+      '信心有些黯淡，暂时看不见远处的光。先照顾好眼前的自己，方向会慢慢回来。'],
+    ['XVIII', '月亮', '☽', ['潜意识', '迷雾', '不确定'], ['真相浮现', '焦虑缓解', '迷雾散去'],
+      '眼前的信息并不完整，直觉强于逻辑。允许不确定存在，别在迷雾里急着做决定。',
+      '迷雾正在散去，隐藏的真相逐渐浮现。焦虑会缓解，但要留意最后一点幻觉。'],
+    ['XIX', '太阳', '☀', ['喜悦', '成功', '清晰'], ['短暂阴霾', '过度乐观', '延迟'],
+      '清晰与活力回到你身上。坦然表达、享受成果，这份明亮值得被看见。',
+      '阳光被云暂时遮住，或你看得太乐观。调整期待，成功只是晚一点到。'],
+    ['XX', '审判', '♴', ['觉醒', '召唤', '重生'], ['自我批判', '犹豫', '错失'],
+      '一个更真实的自己在召唤你。回应它，做一次诚实的总结，然后重新开始。',
+      '过度的自我批判让你不敢回应内心的召唤。允许自己犯错，也允许自己重来。'],
+    ['XXI', '世界', '◈', ['完成', '圆满', '整合'], ['未竟之事', '延迟', '缺乏闭环'],
+      '一段旅程接近圆满。庆祝已经完成的，也准备好踏入下一个更大的循环。',
+      '事情差最后一步没有合上。找出那个未完成的细节，给这段经历一个交代。']
+  ];
+
+  /* ---------- 56 张小阿尔卡那 ---------- */
+  var SUITS = [
+    { key: 'wands', name: '权杖', glyph: '♣', domain: '行动与事业', advice: '想得再多，不如先做一个小动作；行动会带来新的信息与信心。' },
+    { key: 'cups', name: '圣杯', glyph: '♥', domain: '情感与关系', advice: '诚实表达感受，也留意对方的真实回应；关系里的细节比猜测更重要。' },
+    { key: 'swords', name: '宝剑', glyph: '♠', domain: '思维与沟通', advice: '把事实和情绪分开写下来，沟通前先确认自己真正要说的是什么。' },
+    { key: 'pentacles', name: '星币', glyph: '♦', domain: '现实与资源', advice: '回到可计算的部分：时间、金钱与精力，用具体的数字支撑决定。' }
+  ];
+
+  var RANKS = [
+    { num: 'A', label: '王牌', up: ['新机遇', '灵感迸发', '起点'], rev: ['能量受阻', '时机未到', '想法模糊'],
+      upT: '{domain}领域出现一股新鲜的推动力，适合主动开启计划或表达想法。',
+      revT: '{domain}上的新念头尚未成熟，先别急着投入，厘清动机再出发。' },
+    { num: '2', label: '二', up: ['规划', '抉择', '平衡'], rev: ['犹豫', '目标过多', '缺乏执行'],
+      upT: '你正在为{domain}做规划，眼前出现两条路径；结合长期目标做取舍会更清晰。',
+      revT: '选择迟迟无法落定，往往是因为想兼顾太多；先定一个优先级会轻松许多。' },
+    { num: '3', label: '三', up: ['初步成果', '协作', '扩展'], rev: ['延迟', '沟通不畅', '计划受限'],
+      upT: '{domain}有了初步进展，合作与交流会带来新的可能，大胆把想法分享出去。',
+      revT: '进展比预期慢，可能是协作节奏不一致；回到基本步骤重新对齐。' },
+    { num: '4', label: '四', up: ['稳定', '庆祝', '基础'], rev: ['停滞', '倦怠', '不安'],
+      upT: '{domain}进入相对稳定的阶段，适合巩固成果、享受当下并打下更扎实的基础。',
+      revT: '表面平静之下有些停滞感，需要一点变化来重新点燃动力。' },
+    { num: '5', label: '五', up: ['挑战', '冲突', '竞争'], rev: ['内耗', '回避', '紧张缓解'],
+      upT: '{domain}正面临考验，竞争或分歧不可避免，但这也是证明自己的机会。',
+      revT: '冲突正在缓慢化解，或你选择暂时退一步；注意别把不满压在心里。' },
+    { num: '6', label: '六', up: ['给予', '认可', '平衡'], rev: ['付出失衡', '期待落空', '自我中心'],
+      upT: '在{domain}上，付出与认可正在流动；保持开放，也记得接受他人的支持。',
+      revT: '付出与回报不太对等，需要重新审视边界，别让善意变成消耗。' },
+    { num: '7', label: '七', up: ['坚持', '守护', '立场'], rev: ['疲惫', '放弃', '防守过度'],
+      upT: '{domain}中你需要守住立场，虽有些吃力，但坚持会换来更稳固的位置。',
+      revT: '长时间防守让你疲惫，评估一下哪些坚持仍值得，哪些可以放下。' },
+    { num: '8', label: '八', up: ['快速进展', '调整', '效率'], rev: ['反复', '节奏被打乱', '缺乏耐心'],
+      upT: '{domain}的节奏明显加快，保持专注并及时微调方向，就能跟上变化。',
+      revT: '事情推进得断断续续，别急着加速；先把卡住的小环节理顺。' },
+    { num: '9', label: '九', up: ['坚韧', '接近完成', '独立'], rev: ['疲惫', '担忧', '孤军奋战'],
+      upT: '你已走过{domain}的大部分路程，最后阶段靠耐心与自律就能拿下。',
+      revT: '接近终点时反而更焦虑，试着寻求支持，不必独自承担所有压力。' },
+    { num: '10', label: '十', up: ['阶段完成', '负担', '责任'], rev: ['卸下重担', '拖延', '不堪重负'],
+      upT: '{domain}接近一个完整周期，虽有重量，但收获也在眼前；把责任分给可信的人。',
+      revT: '肩上的担子已经过重，是时候放下不属于你的部分，给自己喘口气。' },
+    { num: 'P', label: '侍从', up: ['新消息', '好奇心', '学习'], rev: ['分心', '消息延迟', '不成熟'],
+      upT: '{domain}方面有新消息或新机会冒出来，保持好奇，先从小规模尝试开始。',
+      revT: '消息来得慢，或自己有些三分钟热度；把注意力收回到一件事上。' },
+    { num: 'N', label: '骑士', up: ['行动', '推进', '热情'], rev: ['急躁', '鲁莽', '停滞'],
+      upT: '{domain}需要你迈开步子，主动推进会比等待更有结果。',
+      revT: '行动节奏可能过快或过慢，先校准方向再加速，避免白费力气。' },
+    { num: 'Q', label: '王后', up: ['包容', '洞察', '成熟'], rev: ['过度付出', '情绪化', '界限模糊'],
+      upT: '以成熟与同理心处理{domain}议题，你能兼顾他人感受与自己的目标。',
+      revT: '过于照顾别人而忽略自身需求，先把自己的状态稳住。' },
+    { num: 'K', label: '国王', up: ['掌控', '决断', '权威'], rev: ['专断', '失控', '逃避责任'],
+      upT: '你在{domain}上具备主导能力，果敢做决定并承担结果，会赢得信任。',
+      revT: '控制感正在减弱，与其强压，不如重新建立清晰的规则与分工。' }
+  ];
+
+  var SPREADS = [
+    { id: 'one', name: '单张指引', count: 1, icon: '✦', desc: '一个问题，一张牌的直接回应', positions: ['核心指引'] },
+    { id: 'duo', name: '双向视角', count: 2, icon: '☾', desc: '看清现状，也看见下一步建议', positions: ['当前状况', '行动建议'] },
+    { id: 'three', name: '时间之流', count: 3, icon: '✧', desc: '过去、现在与未来的脉络', positions: ['过去', '现在', '未来'] },
+    { id: 'cross', name: '凯尔特十字', count: 10, icon: '✵', desc: '深度全景，适合复杂议题', positions: ['核心现状', '阻碍与挑战', '潜意识', '过去的影响', '意识目标', '近期未来', '自我态度', '外部环境', '希望与恐惧', '最终结果'] }
+  ];
+
+  var HISTORY_KEY = 'tarot_history_v1';
+
+  /* ---------- DOM ---------- */
+  function $(id) { return document.getElementById(id); }
+  var setupPanel = $('setupPanel'), deckPanel = $('deckPanel'), resultPanel = $('resultPanel');
+  var questionInput = $('questionInput'), questionHint = $('questionHint'), charCount = $('charCount');
+  var spreadList = $('spreadList'), deckGrid = $('deckGrid'), spreadGrid = $('spreadGrid');
+  var pickCount = $('pickCount'), pickTotal = $('pickTotal'), deckHint = $('deckHint');
+  var pickedStrip = $('pickedStrip'), deckSwipeHint = $('deckSwipeHint');
+  var flipBtn = $('flipBtn'), readingBlock = $('readingBlock'), resultActions = $('resultActions');
+  var backToSetupBtn = $('backToSetupBtn');
+  var resultMeta = $('resultMeta'), disclaimer = $('disclaimer'), toastEl = $('toast');
+  var tapHint = $('tapHint');
+  var historyModal = $('historyModal'), historyList = $('historyList');
+  var cardModal = $('cardModal'), cardModalBody = $('cardModalBody');
+
+  var CARDS = buildDeck();
+  var state = {
+    spread: SPREADS[2],
+    question: '',
+    displayCards: [],
+    picked: [],
+    chosen: [],
+    reading: null,
+    shuffling: false,
+    flipping: false,
+    drawing: false
+  };
+
+  /* ---------- 工具函数 ---------- */
+  function buildDeck() {
+    var list = MAJOR.map(function (m) {
+      return { id: 'major-' + m[0], name: m[1], num: m[0], glyph: m[2], up: m[3], rev: m[4], upText: m[5], revText: m[6], arcana: 'major', suit: null };
+    });
+    SUITS.forEach(function (s) {
+      RANKS.forEach(function (r) {
+        list.push({
+          id: s.key + '-' + r.num,
+          name: s.name + r.label,
+          num: r.num,
+          glyph: s.glyph,
+          up: r.up,
+          rev: r.rev,
+          upText: r.upT.replace(/\{domain\}/g, s.domain),
+          revText: r.revT.replace(/\{domain\}/g, s.domain),
+          arcana: 'minor',
+          suit: s
+        });
+      });
+    });
+    return list;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function setStep(n) {
+    var steps = document.querySelectorAll('#view-tarot .step');
+    for (var i = 0; i < steps.length; i++) {
+      var s = Number(steps[i].getAttribute('data-step'));
+      steps[i].classList.toggle('active', s === n);
+      steps[i].classList.toggle('done', s < n);
+    }
+  }
+
+  /* ---------- 星露谷风像素猫咪牌面 ---------- */
+  var CAT_PALETTES = [
+    { fur: '#e8a04a', light: '#ffd8a0', dark: '#b76a2a', eye: '#4f8b57' },
+    { fur: '#9aa0aa', light: '#d9dde3', dark: '#666e7b', eye: '#d8a94e' },
+    { fur: '#f4ead6', light: '#fff8e8', dark: '#c9bca2', eye: '#5aa0c0' },
+    { fur: '#40384a', light: '#6b6076', dark: '#241f2f', eye: '#e8c45a' },
+    { fur: '#d7b48f', light: '#f2dec3', dark: '#a67c52', eye: '#6fa3a9' },
+    { fur: '#b9a3c9', light: '#e6daf0', dark: '#8a6f9e', eye: '#e0a44a' },
+    { fur: '#e9cf8c', light: '#fff0bd', dark: '#bb9a50', eye: '#5f8f6b' },
+    { fur: '#7fa6a2', light: '#c6ded9', dark: '#52756f', eye: '#d9a25a' },
+    { fur: '#e0a9a3', light: '#f6d9d3', dark: '#b87873', eye: '#6b9b7a' },
+    { fur: '#adb98e', light: '#dce5bd', dark: '#7c8a60', eye: '#d6a24a' },
+    { fur: '#94acc4', light: '#cfdfec', dark: '#657f99', eye: '#e2b85a' },
+    { fur: '#c9c3bb', light: '#ece7dd', dark: '#969088', eye: '#7fa86b' }
+  ];
+
+  function hashStr(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; }
+    return Math.abs(h);
+  }
+
+  function suitTint(key) {
+    return { wands: '#e07a5f', cups: '#6fa8d0', swords: '#8e93b8', pentacles: '#8fae83' }[key] || '#e9c46a';
+  }
+
+  /* 32×32 像素画布工具 */
+  function pxNew(w, h) {
+    var g = [], y, x;
+    for (y = 0; y < h; y++) { g[y] = []; for (x = 0; x < w; x++) g[y][x] = '.'; }
+    return g;
+  }
+  function pxRect(g, x, y, w, h, ch) {
+    for (var j = y; j < y + h; j++) {
+      if (!g[j]) continue;
+      for (var i = x; i < x + w; i++) if (i >= 0 && i < g[j].length) g[j][i] = ch;
+    }
+  }
+  function pxRows(g, rows, ch, dx, dy) {
+    dx = dx || 0; dy = dy || 0;
+    for (var k = 0; k < rows.length; k++) {
+      var r = rows[k];
+      pxRect(g, r[1] + dx, r[0] + dy, r[2] - r[1] + 1, 1, ch);
+    }
+  }
+  function pxDots(g, pts, ch, dx, dy) {
+    dx = dx || 0; dy = dy || 0;
+    for (var k = 0; k < pts.length; k++) {
+      var p = pts[k], yy = p[1] + dy, xx = p[0] + dx;
+      if (g[yy] && g[yy][xx] !== undefined) g[yy][xx] = ch;
+    }
+  }
+  function insetRows(rows) {
+    var out = [];
+    rows.forEach(function (r) {
+      var w = r[2] - r[1] + 1;
+      if (w >= 3) out.push([r[0], r[1] + 1, r[2] - 1]);
+    });
+    return out;
+  }
+  function pxSVG(g, colors) {
+    var s = '';
+    for (var y = 0; y < g.length; y++) {
+      var x = 0;
+      while (x < g[y].length) {
+        var ch = g[y][x], col = colors[ch];
+        if (!col) { x++; continue; }
+        var x2 = x + 1;
+        while (x2 < g[y].length && g[y][x2] === ch) x2++;
+        s += '<rect x="' + x + '" y="' + y + '" width="' + (x2 - x) + '" height="1" fill="' + col + '"/>';
+        x = x2;
+      }
+    }
+    return s;
+  }
+
+  /* ---- 塔罗象征符号：8×8 像素图，用于牌面上方的象征带 ---- */
+  // Y金 W白 K黑 R红 B蓝 G绿 P紫 O橙 .透明
+  var TAROT_GLYPHS = {
+    '0':  ['..RRRR..','.RRRRRR.','.RRYRRR.','..RRRR..','....Y...','....Y...','....Y...','....Y...'],
+    'I':  ['........','.YY..YY.','Y..YY..Y','Y..YY..Y','.YY..YY.','........','...YY...','...YY...'],
+    'II': ['..YYYY..','.YY..YY.','YY....YY','YY....YY','.YY..YY.','..YYYY..','.K....K.','.K....K.'],
+    'III':['Y.Y.Y...','YYYYYYY.','.YYYYY..','..YYY...','...Y....','...Y....','..GYG...','..GYG...'],
+    'IV': ['.RRRRRR.','.RR..RR.','.RR..RR.','.RRRRRR.','.RR..RR.','.RR..RR.','.RRRRRR.','RRRRRRRR'],
+    'V':  ['..YYY...','.YY.YY..','.YY.YY..','..YYY...','...Y....','...YY...','...Y....','...YY...'],
+    'VI': ['.RR..RR.','RRRRRRRR','RRRRRRRR','.RRRRRR.','..RRRR..','...RR...','........','........'],
+    'VII':['..YYYY..','.Y....Y.','Y..YY..Y','Y.YKKY.Y','Y.YKKY.Y','Y..YY..Y','.Y....Y.','..YYYY..'],
+    'VIII':['..OOOO..','.O....O.','O..OO..O','O.OOOO.O','O..OO..O','.O....O.','..OOOO..','...OO...'],
+    'IX': ['...Y....','..YYY...','.Y....Y.','.Y....Y.','.Y.YY.Y.','..YYY...','...Y....','...Y....'],
+    'X':  ['..YYYY..','.Y....Y.','Y..YY..Y','Y.YKKY.Y','Y.YKKY.Y','Y..YY..Y','.Y....Y.','..YYYY..'],
+    'XI': ['....Y...','....Y...','YYYYYYYY','.Y....Y.','.Y....Y.','YY....YY','........','........'],
+    'XII':['...Y....','..YYY...','...Y....','...Y....','..YYY...','.Y.Y.Y..','Y..Y..Y.','........'],
+    'XIII':['.....KK.','....K...','...K....','..K.....','.K......','K.......','KKKK....','........'],
+    'XIV':['.BBB..BBB','.B.B..B.B','.B.B..B.B','..B....B.','...B..B..','....BB...','.........','.........'],
+    'XV': ['K......K','KK....KK','.KK..KK.','..KKKK..','...KK...','..KKKK..','.KK..KK.','........'],
+    'XVI':['...Y....','..YY....','.Y......','..BBBB..','..B..B..','..B..B..','..BBBB..','.YYYYYY.'],
+    'XVII':['..Y..Y..','...YY...','YYYYYYYY','...YY...','..Y..Y..','........','...YY...','..Y..Y..'],
+    'XVIII':['..YYY...','.YY..Y..','YY......','YY......','YY......','.YY..Y..','..YYY...','........'],
+    'XIX':['..Y..Y..','...YY...','.YYYYYY.','YY....YY','YY.YY.YY','YY....YY','.YYYYYY.','...YY...'],
+    'XX': ['..YYYYY.','.YY.....','YYY.....','.YY.....','..YYYYY.','....Y...','....Y...','........'],
+    'XXI':['..GGGG..','.G....G.','G..GG..G','G.G..G.G','G.G..G.G','G..GG..G','.G....G.','..GGGG..']
+  };
+
+  // 小牌花色点数（5×5）
+  var SUIT_PIPS = {
+    wands:     ['..O..','..O..','..O..','..O..','..O..'],
+    cups:      ['.B.B.','.B.B.','.BBB.','..B..','.....'],
+    swords:    ['..W..','..W..','..W..','.WWW.','.....'],
+    pentacles: ['.YYY.','Y.Y.Y','.YYY.','.....','.....']
+  };
+  // 宫廷牌身份标记（8×8）：侍从/骑士/王后/国王
+  var COURT_GLYPHS = {
+    'P': ['..Y..','.YYY.','YYYYY','YYYYY','..Y..','..Y..','..Y..','.....'],
+    'N': ['.YYY.','YYYYY','Y.K.Y','YYYYY','.YYY.','..Y..','..Y..','.....'],
+    'Q': ['Y.Y.Y','YYYYY','.YYY.','YYYYY','.YYY.','..Y..','..Y..','.....'],
+    'K': ['Y.Y.Y','YYYYY','.YYY.','YYYYY','.YYY.','..Y..','..Y..','.Y.Y.']
+  };
+
+  // 象征符号字符 → 网格颜色键
+  var GLYPH_CHAR = { Y: '1', W: '2', K: '3', R: '4', B: '5', G: '6', O: '7' };
+  function paintGlyph(g, rows, ox, oy, scale) {
+    scale = scale || 1;
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < rows[y].length; x++) {
+        var key = GLYPH_CHAR[rows[y][x]];
+        if (!key) continue;
+        pxRect(g, ox + x * scale, oy + y * scale, scale, scale, key);
+      }
+    }
+  }
+
+  // 牌面上方的塔罗象征带：大牌专属符号 / 数字牌点数 / 宫廷牌身份
+  function paintTarotBand(g, card, kind, seed) {
+    var isMajor = card.arcana === 'major';
+    var bandBg = isMajor ? '8' : (kind === 'wands' ? 'a' : kind === 'cups' ? 'm' : kind === 'swords' ? 'k' : 'j');
+    pxRect(g, 0, 0, 32, 11, bandBg);
+    pxRect(g, 0, 0, 32, 1, '9');
+    pxRect(g, 0, 10, 32, 1, '9');
+
+    if (isMajor) {
+      var gl = TAROT_GLYPHS[card.num] || TAROT_GLYPHS['0'];
+      var gw = gl[0].length;
+      paintGlyph(g, gl, Math.floor((32 - gw) / 2), 2, 1);
+    } else if (card.num === 'P' || card.num === 'N' || card.num === 'Q' || card.num === 'K') {
+      var cg = COURT_GLYPHS[card.num];
+      paintGlyph(g, cg, 12, 1, 1);
+    } else {
+      var n = card.num === 'A' ? 1 : parseInt(card.num, 10);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 10) n = 10;
+      var pip = SUIT_PIPS[kind] || SUIT_PIPS.pentacles;
+      var rows = n <= 5 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
+      if (rows.length === 1) {
+        var total = n * 5 + (n - 1), sx = Math.floor((32 - total) / 2);
+        for (var i = 0; i < n; i++) paintGlyph(g, pip, sx + i * 6, 3, 1);
+      } else {
+        var top = rows[0], bot = rows[1];
+        var tw = top * 5 + (top - 1), tx = Math.floor((32 - tw) / 2);
+        var bw = bot * 5 + (bot - 1), bx = Math.floor((32 - bw) / 2);
+        for (var a = 0; a < top; a++) paintGlyph(g, pip, tx + a * 6, 1, 1);
+        for (var b = 0; b < bot; b++) paintGlyph(g, pip, bx + b * 6, 6, 1);
+      }
+    }
+  }
+
+  function sceneColors(kind) {
+    if (kind === 'wands') return { sky: '#f3ce8e', hill: '#d2a861', grass: '#82a34e', gd: '#5f8039', soil: '#9b6b3f', sd: '#79502e', star: '#fff1c0', flower: '#e07b50' };
+    if (kind === 'cups') return { sky: '#bcdcea', hill: '#8fb8c4', grass: '#6f9e4a', gd: '#527d3a', soil: '#8b623d', sd: '#6b4a2f', star: '#eaf6ff', flower: '#e49bb6' };
+    if (kind === 'swords') return { sky: '#c9cedd', hill: '#9aa1b2', grass: '#6f8a5a', gd: '#536b48', soil: '#7d8494', sd: '#5d6474', star: '#a8d8e8', flower: '#c9cedd' };
+    if (kind === 'pentacles') return { sky: '#c7e3c0', hill: '#8fbf7a', grass: '#6f9e4a', gd: '#527d3a', soil: '#8b623d', sd: '#6b4a2f', star: '#fff1c0', flower: '#e07b8a' };
+    return { sky: '#465278', hill: '#3d5a64', grass: '#6f9e4a', gd: '#527d3a', soil: '#8b623d', sd: '#6b4a2f', star: '#f6e6a8', flower: '#e9a5c0' };
+  }
+
+  function paintScene(g, kind, seed, off) {
+    off = off || 0;
+    var c = sceneColors(kind), night = kind === 'major';
+    pxRect(g, 1, 1 + off, 30, 10, night ? 'n' : 's');
+    pxRows(g, [[13, 1, 7], [13, 25, 30], [14, 1, 9], [14, 22, 30], [15, 1, 5], [15, 27, 30]], 'h', 0, off - 2);
+    pxRect(g, 1, 12 + off, 30, 4, 'g');
+    pxRect(g, 1, 16 + off, 30, 32, 't');
+    for (var fy = 18; fy <= 41; fy += 2) pxRect(g, 2 + (fy % 3), fy + off, 28, 1, 'T');
+    [[2, 13], [4, 14], [6, 12], [26, 13], [29, 14], [3, 15], [28, 15], [5, 15]].forEach(function (p, i) {
+      pxRect(g, p[0], p[1] + off, 1, 2, i % 2 ? 'G' : 'v');
+    });
+    if (night) {
+      [[25, 3], [29, 2], [28, 7], [24, 9], [21, 3], [30, 6]].forEach(function (p) { pxRect(g, p[0], p[1] + off, 1, 1, 'S'); });
+      pxRect(g, 26, 3 + off, 3, 1, 'q'); pxRect(g, 25, 4 + off, 1, 1, 'q'); pxRect(g, 28, 4 + off, 1, 1, 'q');
+    } else {
+      pxRect(g, 22, 3 + off, 4, 1, 'q'); pxRect(g, 23, 2 + off, 3, 1, 'q');
+      pxRect(g, 28, 6 + off, 3, 1, 'q');
+    }
+    [[3, 14], [8, 15], [25, 14], [28, 15]].forEach(function (p, i) {
+      pxRect(g, p[0], p[1] + off, 1, 1, i % 2 ? 'B' : 'Z');
+      pxRect(g, p[0], p[1] + 1 + off, 1, 1, 'v');
+    });
+    pxRect(g, 0, 0, 32, 1, 'x'); pxRect(g, 0, 42, 32, 1, 'x');
+    pxRect(g, 0, 0, 1, 43, 'x'); pxRect(g, 31, 0, 1, 43, 'x');
+    [[1, 1], [30, 1], [1, 41], [30, 41]].forEach(function (p) { pxRect(g, p[0], p[1], 1, 1, 'y'); });
+    return c;
+  }
+
+  var HEAD_ROWS = [[5, 11, 12], [5, 19, 20], [6, 10, 13], [6, 18, 21], [7, 10, 14], [7, 17, 21], [8, 9, 15], [8, 16, 22], [9, 9, 22], [10, 8, 23], [11, 8, 23], [12, 8, 23], [13, 8, 23], [14, 9, 22], [15, 10, 21], [16, 11, 20]];
+  var BODY_ROWS = [[17, 12, 19], [18, 11, 20], [19, 10, 21], [20, 10, 21], [21, 9, 22], [22, 9, 22], [23, 8, 23], [24, 8, 23], [25, 8, 23], [26, 8, 23], [27, 7, 24], [28, 7, 24], [29, 7, 24]];
+  var TAIL_ROWS = [[18, 23, 26], [19, 25, 28], [20, 27, 29], [21, 28, 29], [22, 28, 29], [23, 27, 29], [24, 26, 28], [25, 24, 26]];
+
+  function paintPattern(g, pattern, dx, dy) {
+    if (pattern === 0) {
+      pxDots(g, [[12, 9], [13, 10], [18, 9], [19, 10], [11, 20], [12, 21], [20, 20], [21, 21], [14, 8], [15, 9], [16, 8]], 'd', dx, dy);
+    } else if (pattern === 1) {
+      pxDots(g, [[11, 10], [20, 9], [12, 14], [19, 15], [10, 22], [21, 23], [13, 25], [18, 26]], 'd', dx, dy);
+    } else if (pattern === 2) {
+      pxRect(g, 14, 19, 4, 9, 'l', dx, dy);
+      pxRect(g, 9, 22, 4, 5, 'd', dx, dy);
+      pxRect(g, 20, 22, 3, 5, 'd', dx, dy);
+    } else if (pattern === 3) {
+      pxRect(g, 10, 10, 5, 3, 'd', dx, dy);
+      pxRect(g, 19, 22, 5, 4, 'd', dx, dy);
+      pxRect(g, 15, 23, 4, 3, 'u', dx, dy);
+    } else if (pattern === 4) {
+      pxRect(g, 10, 6, 3, 3, 'd', dx, dy);
+      pxRect(g, 19, 6, 3, 3, 'd', dx, dy);
+      pxRect(g, 9, 12, 2, 3, 'd', dx, dy);
+      pxRect(g, 21, 12, 2, 3, 'd', dx, dy);
+      pxRect(g, 25, 19, 5, 6, 'd', dx, dy);
+    } else {
+      pxDots(g, [[15, 9], [14, 10], [16, 10], [15, 11]], 'S', dx, dy);
+      pxRect(g, 14, 22, 4, 6, 'l', dx, dy);
+    }
+  }
+
+  var PROP_SPRITES = {
+    star: ['...yy...', '...yy...', 'yyyyyyyy', '.yyyyyy.', '..yyyy..', '.yyy.yy.', 'yy...yy.', '........'],
+    moon: ['..yyy...', '.yy..y..', 'yy......', 'yy......', 'yy......', '.yy..y..', '..yyy...', '........'],
+    heart: ['.rr..rr.', 'rrrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..', '...rr...', '........', '........'],
+    key: ['..yyy...', '.yy.yy..', '.yy.yy..', '..yyy...', '...y....', '...yy...', '...y....', '...yy...'],
+    wheat: ['....y...', '...y.y..', '..y.y.y.', '..yyyyy.', '...y.y..', '...y.y..', '...y.y..', '...y....'],
+    pumpkin: ['........', '...oo...', '.oorroo.', 'orrrrrro', 'orrrrrro', '.oorroo.', '...gg...', '........'],
+    can: ['........', '..oooo..', '.obbbbo.', '.obbbbo.', '.obbbbo.', '..oooo.o', '...o...o', '..ooo.oo'],
+    fire: ['....y...', '...yry..', '..yryry.', '..rrrrr.', '...rrr..', '....o...', '........', '........'],
+    fish: ['........', '..b...b.', '.bbbbbb.', 'bbbbbbbw', '.bbbbbb.', '..b...b.', '........', '........'],
+    flower: ['...p....', '..ppp...', '.ppppp..', '..ppp...', '...y....', '..g.g...', '..g.g...', '........'],
+    pick: ['....gg..', '...g.g..', '..g..g..', '..oooo..', '...oo...', '...oo...', '...oo...', '........'],
+    sword: ['.....A..', '....A...', '...A....', '..A.....', '.Ao.....', 'Aoo.....', 'oo......', '........'],
+    gem: ['..bbbb..', '.bwwwwb.', 'bbwwwwbb', '.bbbbbb.', '..bbbb..', '...bb...', '........', '........'],
+    coin: ['..yyyy..', '.ywwwwy.', 'ywwyywwy', 'ywywwywy', 'ywywwywy', 'ywwyywwy', '.ywwwwy.', '..yyyy..'],
+    carrot: ['..g.g...', '..g.g...', '...r....', '..rr....', '..rrr...', '...rr...', '....r...', '........'],
+    mushroom: ['..rrrr..', '.rrrrrr.', 'rrwrrwrr', '.rrrrrr.', '..wwww..', '..wwww..', '..wwww..', '........']
+  };
+  var SUIT_PROPS = {
+    wands: ['wheat', 'pumpkin', 'can', 'fire'],
+    cups: ['fish', 'flower', 'heart', 'moon'],
+    swords: ['pick', 'sword', 'gem', 'star'],
+    pentacles: ['coin', 'carrot', 'mushroom', 'flower']
+  };
+
+  function paintProp(g, kind, seed, off) {
+    off = off || 0;
+    var list = kind === 'major' ? ['star', 'moon', 'heart', 'key'] : (SUIT_PROPS[kind] || SUIT_PROPS.pentacles);
+    var rows = PROP_SPRITES[list[seed % list.length]];
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < rows[y].length; x++) {
+        var ch = rows[y][x];
+        if (ch !== '.' && g[y + 1 + off] && g[y + 1 + off][x + 1] !== undefined) g[y + 1 + off][x + 1] = ch;
+      }
+    }
+  }
+
+  function catArtSVG(card) {
+    var seed = hashStr(card.id || card.name || 'cat');
+    var p = CAT_PALETTES[seed % CAT_PALETTES.length];
+    var pattern = Math.floor(seed / 7) % 6;
+    var pose = Math.floor(seed / 13) % 3;
+    var mood = Math.floor(seed / 29) % 3;
+    var kind = card.arcana === 'major' ? 'major' : (card.suit && card.suit.key) || 'pentacles';
+    var tint = card.arcana === 'major' ? '#e9c46a' : suitTint(kind);
+    var dx = pose === 1 ? -1 : 0;
+    var dy = pose === 2 ? 1 : 0;
+    // 顶部 11px 为塔罗象征带，猫咪场景绘制在下方 32px 空间
+    var OFF = 11;
+    var g = pxNew(32, 43);
+    var sc = paintScene(g, kind, seed, OFF);
+
+    pxRows(g, TAIL_ROWS, 'o', 0, OFF + dy); pxRows(g, insetRows(TAIL_ROWS), 'f', 0, OFF + dy);
+    pxRows(g, BODY_ROWS, 'o', dx, OFF + dy); pxRows(g, insetRows(BODY_ROWS), 'f', dx, OFF + dy);
+    pxRows(g, HEAD_ROWS, 'o', dx, OFF + dy); pxRows(g, insetRows(HEAD_ROWS), 'f', dx, OFF + dy);
+    pxRect(g, 11 + dx, 6 + OFF + dy, 1, 2, 'p');
+    pxRect(g, 20 + dx, 6 + OFF + dy, 1, 2, 'p');
+    pxRect(g, 14 + dx, 20 + OFF + dy, 4, 8, 'l');
+    paintPattern(g, pattern, dx, OFF + dy);
+
+    if (mood === 0) {
+      pxRect(g, 11 + dx, 11 + OFF + dy, 2, 2, 'e');
+      pxRect(g, 19 + dx, 11 + OFF + dy, 2, 2, 'e');
+      pxRect(g, 11 + dx, 11 + OFF + dy, 1, 1, 'w');
+      pxRect(g, 19 + dx, 11 + OFF + dy, 1, 1, 'w');
+    } else if (mood === 1) {
+      pxDots(g, [[11, 12], [12, 11], [13, 12], [18, 12], [19, 11], [20, 12]], 'o', dx, OFF + dy);
+    } else {
+      pxRect(g, 11 + dx, 12 + OFF + dy, 2, 1, 'o');
+      pxRect(g, 19 + dx, 12 + OFF + dy, 2, 1, 'o');
+      pxDots(g, [[25, 7], [26, 6], [25, 5], [27, 6]], 'Z', dx, OFF + dy);
+    }
+    pxRect(g, 15 + dx, 13 + OFF + dy, 2, 1, 'p');
+    pxDots(g, [[14, 14], [15, 15], [16, 15], [17, 14]], 'o', dx, OFF + dy);
+    pxDots(g, [[10, 13], [9, 12], [10, 15], [9, 16], [21, 13], [22, 12], [21, 15], [22, 16]], 'o', dx, OFF + dy);
+    pxDots(g, [[10, 14], [21, 14]], 'p', dx, OFF + dy);
+    pxRect(g, 12 + dx, 17 + OFF + dy, 8, 1, 'c');
+    pxRect(g, 15 + dx, 18 + OFF + dy, 2, 1, 'y');
+    if (dy === 0) {
+      pxRect(g, 9 + dx, 28 + OFF, 5, 2, 'l');
+      pxRect(g, 18 + dx, 28 + OFF, 5, 2, 'l');
+      pxDots(g, [[11, 28], [13, 28], [20, 28], [22, 28]], 'd', dx, OFF + dy);
+    }
+    paintProp(g, kind, seed, OFF);
+
+    // 塔罗象征带覆盖顶部
+    paintTarotBand(g, card, kind, seed);
+
+    var colors = {
+      n: sc.sky, s: sc.sky, h: sc.hill, g: sc.grass, G: sc.gd, v: sc.gd,
+      t: sc.soil, T: sc.sd, S: sc.star, q: '#fff8e0', B: sc.flower, Z: '#b9a3c9',
+      x: '#6b4a2f', y: '#f2c94c', u: '#e8a04a', o: '#3b2d2b',
+      f: p.fur, l: p.light, d: p.dark, e: p.eye, p: '#e8888e',
+      c: tint, b: '#6fa8c8', r: '#d9743b', w: '#fff8e8', A: '#c9cedd',
+      '1': '#f2c94c', '2': '#fff8e8', '3': '#3b2d2b', '4': '#e07a5f',
+      '5': '#8ec5e8', '6': '#7fa86b', '7': '#e8944a', '8': '#2f3a63',
+      '9': '#e9c46a', a: '#8a5a32', m: '#3f6f8a', k: '#4a4a5e', j: '#4a7048'
+    };
+    return '<svg viewBox="0 0 32 43" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + pxSVG(g, colors) + '</svg>';
+  }
+
+  function pawBackSVG() {
+    var O = 5; // 上下各留 5px，让猫爪在竖版牌面居中
+    var g = pxNew(32, 43);
+    pxRect(g, 0, 0, 32, 43, 'b');
+    pxRect(g, 2, 2, 28, 39, 'd');
+    pxRect(g, 0, 0, 32, 1, 'x'); pxRect(g, 0, 42, 32, 1, 'x');
+    pxRect(g, 0, 0, 1, 43, 'x'); pxRect(g, 31, 0, 1, 43, 'x');
+    pxRect(g, 10, 8 + O, 4, 6, 'o'); pxRect(g, 16, 6 + O, 4, 6, 'o');
+    pxRect(g, 22, 8 + O, 4, 6, 'o'); pxRect(g, 26, 14 + O, 3, 5, 'o');
+    pxRect(g, 11, 16 + O, 14, 10, 'o'); pxRect(g, 9, 18 + O, 18, 7, 'o');
+    pxRect(g, 11, 9 + O, 2, 4, 'y'); pxRect(g, 17, 7 + O, 2, 4, 'y');
+    pxRect(g, 23, 9 + O, 2, 4, 'y'); pxRect(g, 27, 15 + O, 1, 3, 'y');
+    pxRect(g, 12, 17 + O, 12, 8, 'y'); pxRect(g, 10, 19 + O, 16, 5, 'y');
+    [[4, 5], [7, 10], [27, 4], [5, 25], [25, 27], [28, 20]].forEach(function (p) { pxRect(g, p[0], p[1] + O, 1, 1, 'q'); });
+    [[1, 1], [30, 1], [1, 41], [30, 41]].forEach(function (p) { pxRect(g, p[0], p[1], 1, 1, 'y'); });
+    var colors = { b: '#2b2f4a', d: '#232741', x: '#6b4a2f', o: '#a37c3e', y: '#e9c46a', q: '#f6e6a8' };
+    return '<svg viewBox="0 0 32 43" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + pxSVG(g, colors) + '</svg>';
+  }
+
+  function cardHTML(card, faceUp, extraClass, idx) {
+    var cls = 'tarot-card' + (faceUp ? ' flipped' : '') + (card.reversed ? ' reversed' : '') + (extraClass ? ' ' + extraClass : '');
+    return '<div class="' + cls + '"' + (idx != null ? ' data-idx="' + idx + '"' : '') + ' data-pick="">' +
+      '<div class="card-inner">' +
+        '<div class="card-back"><span class="back-art">' + pawBackSVG() + '</span></div>' +
+        '<div class="card-front">' +
+          (card.reversed ? '<span class="orientation-badge">逆</span>' : '') +
+          '<div class="face-content">' +
+            '<div class="cat-art">' + catArtSVG(card) + '</div>' +
+            '<div class="card-name">' + esc(card.name) + '</div>' +
+            '<div class="card-num">' + esc(card.num) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ---------- 初始化 ---------- */
+  function renderSpreads() {
+    spreadList.innerHTML = SPREADS.map(function (s) {
+      var selected = s.id === state.spread.id;
+      return '<button type="button" class="spread-item' + (selected ? ' selected' : '') + '" data-id="' + s.id + '">' +
+        '<span class="spread-icon">' + s.icon + '</span>' +
+        '<span class="spread-info"><strong>' + esc(s.name) + '</strong><small>' + esc(s.desc) + '</small></span>' +
+        '<span class="spread-count">' + s.count + ' 张</span>' +
+        '<span class="spread-check">' + (selected ? '●' : '') + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function updateQuestionUI() {
+    var len = questionInput.value.length;
+    charCount.textContent = len;
+    if (len > 0) {
+      questionHint.textContent = '问题已记录';
+      questionHint.classList.remove('error');
+    } else {
+      questionHint.textContent = '请写下你想问的问题';
+      questionHint.classList.remove('error');
+    }
+  }
+
+  spreadList.addEventListener('click', function (e) {
+    var btn = e.target.closest('.spread-item');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    state.spread = SPREADS.filter(function (s) { return s.id === id; })[0];
+    renderSpreads();
+  });
+
+  questionInput.addEventListener('input', updateQuestionUI);
+
+  $('sampleChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-q]');
+    if (!btn) return;
+    questionInput.value = btn.getAttribute('data-q');
+    updateQuestionUI();
+    questionInput.focus();
+  });
+
+  /* ---------- 洗牌与抽牌 ---------- */
+  $('startBtn').addEventListener('click', function () {
+    var q = questionInput.value.trim();
+    if (!q) {
+      questionHint.textContent = '请先写下你想问的问题';
+      questionHint.classList.add('error');
+      questionInput.focus();
+      var box = questionInput.closest('.question-box');
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+      return;
+    }
+    state.question = q;
+    setupPanel.classList.add('hidden');
+    resultPanel.classList.add('hidden');
+    deckPanel.classList.remove('hidden');
+    setStep(3);
+    reshuffle(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  var FAN_COUNT = 14;
+  var shuffleTimer = null;
+  var fanSetWidth = 0;
+  var cachedBackSVG = null;
+
+  function fanCardHTML(idx, entering, copy) {
+    if (!cachedBackSVG) cachedBackSVG = pawBackSVG();
+    return '<div class="fan-card' + (entering ? ' entering' : '') + '" data-idx="' + idx + '" data-copy="' + (copy || 0) + '">' +
+      '<div class="card-inner"><div class="card-back"><span class="back-art">' + cachedBackSVG + '</span></div></div></div>';
+  }
+
+  function rebuildFanIds() {
+    state.fanIds = [];
+    for (var i = 0; i < state.displayCards.length && state.fanIds.length < FAN_COUNT; i++) {
+      if (state.picked.indexOf(i) === -1) state.fanIds.push(i);
+    }
+  }
+
+  // 牌带弧度：用未变换的布局位置计算，避免 transform 反馈造成弧度漂移
+  function fanTransformFor(card, dx, dy, dr) {
+    var viewW = deckGrid.clientWidth || 1;
+    var cardCenter = card.offsetLeft + card.offsetWidth / 2 - deckGrid.scrollLeft;
+    var t = Math.max(-1, Math.min(1, (cardCenter - viewW / 2) / (viewW / 2)));
+    var angle = t * 25;
+    var y = t * t * 54;
+    var scale = 1 - Math.abs(t) * 0.07;
+    return 'translateY(' + (y + (dy || 0)).toFixed(1) + 'px) rotate(' + (angle + (dr || 0)).toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+  }
+
+  function measureFanSet() {
+    var cards = deckGrid.querySelectorAll('.fan-card');
+    var n = state.fanIds.length;
+    var w = (n > 0 && cards.length >= n * 2) ? cards[n].offsetLeft - cards[0].offsetLeft : 0;
+    fanSetWidth = w > 10 ? w : 0;
+  }
+
+  function centerFan() {
+    deckGrid.scrollLeft = Math.max(0, (deckGrid.scrollWidth - deckGrid.clientWidth) / 2);
+  }
+
+  function normalizeFanScroll() {
+    if (!fanSetWidth) measureFanSet();
+    if (!fanSetWidth) return;
+    var sl = deckGrid.scrollLeft;
+    if (sl < fanSetWidth * 0.5) deckGrid.scrollLeft = sl + fanSetWidth;
+    else if (sl > fanSetWidth * 2.5) deckGrid.scrollLeft = sl - fanSetWidth;
+  }
+
+  function layoutFan(animate) {
+    var cards = deckGrid.querySelectorAll('.fan-card');
+    if (animate) deckGrid.classList.add('settling');
+    var viewCenter = (deckGrid.clientWidth || 1) / 2;
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].style.transform = fanTransformFor(cards[i]);
+      var cardCenter = cards[i].offsetLeft + cards[i].offsetWidth / 2 - deckGrid.scrollLeft;
+      cards[i].style.zIndex = String(Math.max(1, 30 - Math.round(Math.abs(cardCenter - viewCenter) / 16)));
+    }
+    if (animate) {
+      setTimeout(function () { deckGrid.classList.remove('settling'); }, 580);
+    }
+  }
+
+  // 三份相同牌带首尾相接，滑到边缘时无痕跳回中段，实现无限滑动
+  function renderDeckFan(enteringIdx, keepScroll) {
+    rebuildFanIds();
+    var ids = state.fanIds;
+    var html = '';
+    for (var copy = 0; copy < 3; copy++) {
+      for (var i = 0; i < ids.length; i++) {
+        html += fanCardHTML(ids[i], ids[i] === enteringIdx && copy === 1, copy);
+      }
+    }
+    deckGrid.innerHTML = html;
+    measureFanSet();
+    if (keepScroll) normalizeFanScroll(); else centerFan();
+    layoutFan();
+  }
+
+  function runShuffle(duration) {
+    state.shuffling = true;
+    var cards = deckGrid.querySelectorAll('.fan-card');
+    var start = Date.now();
+    if (shuffleTimer) clearInterval(shuffleTimer);
+    shuffleTimer = setInterval(function () {
+      var strength = Math.max(0, 1 - (Date.now() - start) / duration);
+      for (var i = 0; i < cards.length; i++) {
+        var dx = (Math.random() * 2 - 1) * 26 * strength;
+        var dy = (Math.random() * 2 - 1) * 34 * strength;
+        var dr = (Math.random() * 2 - 1) * 26 * strength;
+        cards[i].style.transform = fanTransformFor(cards[i], dx, dy, dr);
+      }
+    }, 85);
+    setTimeout(function () {
+      if (shuffleTimer) { clearInterval(shuffleTimer); shuffleTimer = null; }
+      layoutFan(true);
+    }, duration);
+  }
+
+  function reshuffle(initial) {
+    state.picked = [];
+    state.reading = null;
+    state.drawing = false;
+    state.fanIds = [];
+    state.displayCards = shuffle(CARDS).slice(0, 30).map(function (c) {
+      var clone = {};
+      for (var k in c) { if (Object.prototype.hasOwnProperty.call(c, k)) clone[k] = c[k]; }
+      clone.reversed = false;
+      return clone;
+    });
+    renderDeckFan();
+    deckHint.textContent = '洗牌中，想着你的问题…';
+    deckSwipeHint.textContent = '✦ 正在洗牌，请稍候 ✦';
+    pickCount.textContent = '0';
+    pickTotal.textContent = state.spread.count;
+    pickedStrip.innerHTML = '';
+    flipBtn.classList.add('hidden');
+    backToSetupBtn.classList.remove('hidden');
+    var duration = initial ? 1150 : 820;
+    runShuffle(duration);
+    setTimeout(function () {
+      state.shuffling = false;
+      deckHint.textContent = '左右滑动浏览牌组，轻点抽出 ' + state.spread.count + ' 张';
+      deckSwipeHint.textContent = '✦ 左右滑动浏览 · 轻点任意一张抽出 ✦';
+    }, duration + 200);
+  }
+
+  $('reshuffleBtn').addEventListener('click', function () {
+    if (state.shuffling || state.drawing) return;
+    reshuffle(false);
+    toast('已重新洗牌');
+  });
+
+  $('undoPickBtn').addEventListener('click', function () {
+    if (state.shuffling || state.flipping || state.drawing || !state.picked.length) return;
+    state.picked.pop();
+    renderDeckFan();
+    renderDeckSelection();
+    toast('已撤回上一张');
+  });
+
+  function renderDeckSelection() {
+    pickCount.textContent = state.picked.length;
+    pickedStrip.innerHTML = state.picked.map(function (idx, i) {
+      return '<span class="picked-mini" style="--i:' + i + '">' + (i + 1) + '</span>';
+    }).join('');
+    if (state.picked.length === state.spread.count) {
+      flipBtn.classList.remove('hidden');
+      deckHint.textContent = '选好了，翻开看看牌面吧';
+      deckSwipeHint.textContent = '✦ 已抽满 ' + state.spread.count + ' 张牌 ✦';
+    } else {
+      flipBtn.classList.add('hidden');
+      deckHint.textContent = '还需抽取 ' + (state.spread.count - state.picked.length) + ' 张';
+      deckSwipeHint.textContent = '✦ 左右滑动浏览 · 轻点任意一张抽出 ✦';
+    }
+  }
+
+  function drawCard(idx, cardEl) {
+    if (state.shuffling || state.flipping || state.drawing) return;
+    if (state.picked.length >= state.spread.count) return;
+    if (state.picked.indexOf(idx) !== -1) return;
+    var card = cardEl || deckGrid.querySelector('.fan-card[data-idx="' + idx + '"]');
+    if (!card) return;
+    state.drawing = true;
+    state.displayCards[idx].reversed = Math.random() < 0.34;
+    state.picked.push(idx);
+    card.style.setProperty('--fly-rot', (Math.random() < .5 ? -10 : 10) + 'deg');
+    card.classList.add('fly-out');
+    setTimeout(function () {
+      var oldIds = state.fanIds.slice();
+      rebuildFanIds();
+      var newcomer = null;
+      for (var i = 0; i < state.fanIds.length; i++) {
+        if (oldIds.indexOf(state.fanIds[i]) === -1) { newcomer = state.fanIds[i]; break; }
+      }
+      renderDeckFan(newcomer, true);
+      state.drawing = false;
+      renderDeckSelection();
+    }, 400);
+  }
+
+  // 左右滑动浏览牌组：滚动时实时更新弧度、层叠，并在边缘无痕循环
+  var fanScrollRaf = 0;
+  deckGrid.addEventListener('scroll', function () {
+    // 循环重置必须同步完成，避免动画帧被节流时滑到边界
+    normalizeFanScroll();
+    if (fanScrollRaf) return;
+    fanScrollRaf = requestAnimationFrame(function () {
+      fanScrollRaf = 0;
+      layoutFan();
+    });
+  }, { passive: true });
+
+  // 点击抽牌：轻点任意一张牌即抽出（三份牌带中命中的那一张）
+  deckGrid.addEventListener('click', function (e) {
+    if (state.shuffling || state.drawing || state.picked.length >= state.spread.count) return;
+    var card = e.target.closest('.fan-card');
+    if (!card || card.classList.contains('fly-out')) return;
+    drawCard(Number(card.getAttribute('data-idx')), card);
+  });
+
+  /* ---------- 翻牌与解读 ---------- */
+  flipBtn.addEventListener('click', function () {
+    if (state.picked.length !== state.spread.count || state.flipping) return;
+    state.flipping = true;
+    state.chosen = state.picked.map(function (i) { return state.displayCards[i]; });
+
+    deckPanel.classList.add('hidden');
+    resultPanel.classList.remove('hidden');
+    readingBlock.classList.add('hidden');
+    tapHint.classList.add('hidden');
+    resultActions.classList.add('hidden');
+    disclaimer.classList.add('hidden');
+    setStep(4);
+
+    var layout = state.spread.id === 'one' ? 'single' : (state.spread.id === 'duo' ? 'duo' : '');
+    spreadGrid.className = 'spread-grid ' + layout;
+    spreadGrid.innerHTML = state.chosen.map(function (c, i) {
+      return '<div class="slot"><div class="slot-label">' + esc(state.spread.positions[i]) + '</div>' +
+        cardHTML(c, false, '', i) + '</div>';
+    }).join('');
+
+    var cards = spreadGrid.querySelectorAll('.tarot-card');
+    var gap = state.chosen.length > 5 ? 430 : 700;
+    var flipMs = 1050;
+    resultMeta.textContent = state.spread.name + ' · 正在翻开牌面…';
+    for (var i = 0; i < cards.length; i++) {
+      (function (el, delay) {
+        setTimeout(function () {
+          el.classList.add('turning');
+          el.classList.add('flipped');
+          setTimeout(function () { el.classList.remove('turning'); }, flipMs + 60);
+        }, delay);
+      })(cards[i], 320 + i * gap);
+    }
+
+    var total = 320 + cards.length * gap + 700;
+    setTimeout(function () {
+      state.reading = buildReading(state.question, state.spread, state.chosen);
+      renderReading();
+      saveHistory();
+      var rev = state.chosen.filter(function (c) { return c.reversed; }).length;
+      resultMeta.textContent = state.spread.name + ' · ' + state.chosen.length + ' 张牌 · ' + rev + ' 张逆位';
+      readingBlock.classList.remove('hidden');
+      tapHint.classList.remove('hidden');
+      resultActions.classList.remove('hidden');
+      disclaimer.classList.remove('hidden');
+      state.flipping = false;
+      readingBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, total);
+  });
+
+  function shortQuestion(q) {
+    return q.length > 26 ? q.slice(0, 26) + '…' : q;
+  }
+
+  function contextExplanation(card, position, spreadId, q) {
+    var base = card.reversed ? card.revText : card.upText;
+    var sq = shortQuestion(q);
+    var prefix = '关于「' + sq + '」，这张牌在「' + position + '」位置上提示：';
+    var suffix = '';
+
+    if (spreadId === 'one') {
+      prefix = '针对「' + sq + '」，这张牌作为唯一指引，直接给出方向：';
+      suffix = '把它当作此刻最值得留意的一件事。';
+    } else if (spreadId === 'duo') {
+      if (position === '当前状况') {
+        prefix = '在「' + sq + '」这件事上，这张牌描述的是你当下的真实状态：';
+        suffix = '先承认这个现状，才谈得上改变。';
+      } else {
+        prefix = '针对「' + sq + '」，这张牌给出的行动建议是：';
+        suffix = '试着把它落到一件本周可做的小事上。';
+      }
+    } else if (spreadId === 'three') {
+      if (position === '过去') {
+        prefix = '回看「' + sq + '」的来路，这张牌说明过去的经验如何影响了现在：';
+        suffix = '那段经历仍在你今天的判断里起作用。';
+      } else if (position === '现在') {
+        prefix = '关于「' + sq + '」，这张牌呈现的是此刻的核心状态：';
+        suffix = '你现在的感受与位置，正是下一步的起点。';
+      } else {
+        prefix = '顺着「' + sq + '」往下走，这张牌提示接下来可能出现的走向：';
+        suffix = '它是趋势而非定局，你的选择仍会改变它。';
+      }
+    } else {
+      var crossMap = {
+        '核心现状': ['关于「{q}」，这是整件事的核心：', ''],
+        '阻碍与挑战': ['在「{q}」中，真正挡在前面的是：', ''],
+        '潜意识': ['你未必说出口、却在影响「{q}」的是：', ''],
+        '过去的影响': ['过去发生的事，仍在塑造你对「{q}」的判断：', ''],
+        '意识目标': ['你意识里真正想要、并用来判断「{q}」的标准是：', ''],
+        '近期未来': ['短期内，「{q}」会朝这个方向显化：', ''],
+        '自我态度': ['面对「{q}」，你此刻的态度是：', ''],
+        '外部环境': ['身边的人和现实条件，正在这样影响「{q}」：', ''],
+        '希望与恐惧': ['对「{q}」，你内心最期待也最担心的是：', ''],
+        '最终结果': ['如果沿着现在的路走下去，「{q}」倾向于这样的结果：', '结果并非写死，它是当前能量下的投影。']
+      };
+      var m = crossMap[position];
+      if (m) {
+        prefix = m[0].replace('{q}', sq);
+        suffix = m[1];
+      }
+    }
+    return prefix + base + suffix;
+  }
+
+  // 从问题里识别主题，让结论与建议更贴合提问场景
+  function detectTopic(q) {
+    var topics = [
+      { key: '感情关系', label: '感情', words: ['感情','恋爱','爱情','喜欢','表白','复合','分手','暧昧','对象','桃花','婚姻','结婚','相亲','暗恋'] },
+      { key: '工作事业', label: '工作', words: ['工作','事业','职场','跳槽','升职','面试','老板','同事','创业','辞职','转行','项目','领导'] },
+      { key: '金钱财务', label: '财务', words: ['钱','财','投资','理财','赚钱','收入','生意','开销','债务','买房','奖金'] },
+      { key: '学习考试', label: '学业', words: ['考试','学习','学业','成绩','考研','留学','毕业','论文','升学','考证'] },
+      { key: '人际家庭', label: '人际', words: ['朋友','人际','家人','父母','孩子','室友','同学','沟通','矛盾'] },
+      { key: '身心状态', label: '身心', words: ['健康','身体','生病','失眠','压力','焦虑','情绪','心理','状态'] }
+    ];
+    for (var i = 0; i < topics.length; i++) {
+      for (var j = 0; j < topics[i].words.length; j++) {
+        if (q.indexOf(topics[i].words[j]) !== -1) return topics[i];
+      }
+    }
+    return { key: '这件事', label: '这件事', words: [] };
+  }
+
+  function tendencyOf(score) {
+    if (score >= 0.7) return { label: '明朗向好', tone: 'good', text: '牌面信号相当清晰，条件与时机都在朝有利方向靠拢，值得顺势推进。' };
+    if (score >= 0.35) return { label: '温和向好', tone: 'good', text: '整体氛围正往好的方向走，只是节奏不快，稳住步伐就能看到回报。' };
+    if (score >= 0) return { label: '吉凶参半', tone: 'mid', text: '有利与不利的因素同时存在，结果走向很大程度取决于你接下来怎么选。' };
+    if (score >= -0.4) return { label: '略有阻力', tone: 'bad', text: '牌面提示眼下有卡点，硬推效果有限，先把阻碍理清再谈进展。' };
+    return { label: '阻力明显', tone: 'bad', text: '当前能量偏阻滞，强求反而消耗；先处理内外障碍，再谈结果。' };
+  }
+
+  function cardTag(c) { return '「' + c.name + (c.reversed ? '·逆位' : '·正位') + '」'; }
+  function cardKeys(c, n) { return (c.reversed ? c.rev : c.up).slice(0, n || 2).join('、'); }
+
+  // 所有牌合起来，结合牌阵的整体解析
+  function buildCombined(spread, cards, tend, dominant) {
+    var c = cards.map(function (x) { return cardTag(x) + '（' + cardKeys(x) + '）'; });
+    var s = '';
+    if (spread.id === 'one') {
+      s = '牌阵只有一张牌，焦点因此非常集中：' + c[0] + '把核心讯息落在「' + cardKeys(cards[0], 3) + '」上。' +
+        (cards[0].reversed ? '逆位提醒你留意被自己忽略的那一面，答案往往藏在反面。' : '正位鼓励你顺着这股能量直接行动。');
+    } else if (spread.id === 'duo') {
+      s = '现状牌' + c[0] + '与建议牌' + c[1] + '彼此呼应：' +
+        (cards[1].reversed ? '建议牌逆位，说明此刻不宜贸然出击，先把内在节奏调顺。' : '建议牌正位，给出一个此刻就能着手的方向。') +
+        '两张牌合看，' + tend.label + '。';
+    } else if (spread.id === 'three') {
+      s = '时间线从过去' + c[0] + '，走到现在' + c[1] + '，再指向未来' + c[2] + '。' +
+        (cards[2].reversed ? '未来牌逆位，这个走向仍有变数，别把它当成写好的结局。' : '未来牌正位，若维持当前节奏，结果趋于明朗。') +
+        '整条脉络' + tend.label + '。';
+    } else {
+      s = '十张牌铺开一幅全景：核心是' + c[0] + '，阻碍来自' + c[1] + '，潜意识里' + c[2] + '在悄悄发力；' +
+        '外部环境' + c[7] + '，最终结果指向' + c[9] + '。' +
+        '几张关键牌连起来看，' + tend.label + '，重点是把卡点逐一理顺。';
+    }
+    if (dominant) {
+      var suit = SUITS.filter(function (x) { return x.name === dominant; })[0];
+      s += '「' + dominant + '」在牌组中最突出，说明主战场在' + (suit ? suit.domain : '现实层面') + '。';
+    }
+    return s;
+  }
+
+  // 根据问题与牌面给出明确结论
+  function buildConclusion(topic, tend, cards) {
+    var last = cards[cards.length - 1];
+    var lead = topic.label === '这件事' ? '关于这件事' : '在' + topic.label + '上';
+    var tail = tend.tone === 'good'
+      ? '方向是对的，继续往前走，别在中途自我怀疑。'
+      : (tend.tone === 'mid'
+        ? '与其急着要答案，不如先把能掌控的部分做到位，局面会跟着清晰。'
+        : '当下不宜硬推，先卸掉多余的负担、理清卡点，再重新出发。');
+    return lead + '，牌面给出的结论是：' + tend.text +
+      '收尾的' + cardTag(last) + '把落点放在「' + cardKeys(last, 3) + '」——' + tail;
+  }
+
+  // 根据结果给出建议
+  function buildAdvice(topic, tend, dominant, rev, cards) {
+    var list = [];
+    if (dominant) {
+      var suit = SUITS.filter(function (x) { return x.name === dominant; })[0];
+      list.push('重心放在「' + (suit ? suit.domain : dominant) + '」：' + (suit ? suit.advice : '从最具体的一环开始推进。'));
+    } else {
+      list.push('这次全是大阿尔卡那，议题偏阶段性转变。留出时间沉淀，比立刻要结果更重要。');
+    }
+    if (rev >= Math.ceil(cards.length / 2)) {
+      list.push('逆位偏多，先做减法：列出真正能控制的事，其余的暂时放下。');
+    } else if (rev > 0) {
+      list.push('找到那张逆位牌对应的环节，它往往就是整件事的突破口。');
+    } else {
+      list.push('牌面顺畅，正适合把握这段推进窗口，把想做的事往前挪一步。');
+    }
+    if (tend.tone === 'bad') {
+      list.push('现在别急着做决定，给自己一个缓冲期，等情绪和事实都稳定下来再定。');
+    }
+    var last = cards[cards.length - 1];
+    list.push('收尾牌' + cardTag(last) + '提醒你：' + (last.reversed ? last.revText : last.upText));
+    list.push('最后，把它落成本周就能验证的一个小行动，用现实反馈代替反复猜测。');
+    return list;
+  }
+
+  function buildReading(q, spread, cards) {
+    var rev = cards.filter(function (c) { return c.reversed; }).length;
+    var majors = cards.filter(function (c) { return c.arcana === 'major'; }).length;
+    var suitCount = {};
+    cards.forEach(function (c) {
+      if (c.suit) suitCount[c.suit.name] = (suitCount[c.suit.name] || 0) + 1;
+    });
+    var dominant = null, domCount = 0;
+    Object.keys(suitCount).forEach(function (k) {
+      if (suitCount[k] > domCount) { domCount = suitCount[k]; dominant = k; }
+    });
+
+    var score = cards.reduce(function (s, c) {
+      return s + (c.reversed ? -0.55 : 1) + (c.arcana === 'major' ? 0.15 : 0);
+    }, 0) / cards.length;
+    var tone = score > 0.6 ? '明亮而积极' : (score < 0.15 ? '偏向内省与调整' : '稳步向前');
+    var tend = tendencyOf(score);
+    var topic = detectTopic(q);
+
+    var majorLine;
+    if (majors === 0) {
+      majorLine = '牌面全部由小阿尔卡那组成，说明这件事更像日常层面的推进，关键在具体行动与选择。';
+    } else if (majors >= Math.ceil(cards.length / 2)) {
+      majorLine = '大阿尔卡那占比很高，说明这个议题触及更深层的生命课题，外在结果之外更关乎内在转变。';
+    } else {
+      majorLine = '大小牌比例均衡，既有现实层面的推进，也有内在课题在同步作用。';
+    }
+    var revLine;
+    if (rev === 0) {
+      revLine = '所有牌均为正位，能量流动相对顺畅，可以把握当下的推进窗口。';
+    } else if (rev === 1) {
+      revLine = '有一张逆位，提示某个环节仍在酝酿，别急着强求结果。';
+    } else {
+      revLine = '共有 ' + rev + ' 张逆位，说明内部阻力不小；先处理卡点，再谈推进。';
+    }
+
+    var summary = '关于「' + q + '」，' + spread.name + '抽出了 ' + cards.length + ' 张牌，其中大阿尔卡那 ' +
+      majors + ' 张、逆位 ' + rev + ' 张。' + majorLine + revLine + '牌面整体能量' + tone + '。';
+
+    var details = cards.map(function (c, i) {
+      return {
+        position: spread.positions[i],
+        name: c.name,
+        reversed: c.reversed,
+        keys: c.reversed ? c.rev : c.up,
+        text: c.reversed ? c.revText : c.upText,
+        upKeys: c.up,
+        revKeys: c.rev,
+        upText: c.upText,
+        revText: c.revText,
+        glyph: c.glyph,
+        num: c.num,
+        contextText: contextExplanation(c, spread.positions[i], spread.id, q)
+      };
+    });
+
+    // 1) 单张 + 牌阵解析：逐张结合其所在位置与你的问题
+    var singles = details.map(function (d, i) {
+      return d.position + '｜' + d.name + (d.reversed ? '（逆位）' : '（正位）') + '：' + d.contextText;
+    });
+
+    // 2) 所有牌 + 牌阵解析：把整组牌串起来看
+    var combined = buildCombined(spread, cards, tend, dominant);
+
+    // 3) 根据问题给出一段结论
+    var conclusion = buildConclusion(topic, tend, cards);
+
+    // 4) 根据结果给建议
+    var advice = buildAdvice(topic, tend, dominant, rev, cards);
+
+    return {
+      question: q,
+      spread: spread.name,
+      summary: summary,
+      details: details,
+      singles: singles,
+      combined: combined,
+      conclusion: conclusion,
+      advice: advice
+    };
+  }
+
+  function renderReading() {
+    var r = state.reading;
+    readingBlock.innerHTML =
+      // 1) 单张 + 牌阵解析
+      '<div class="reading-block"><h3><span class="rb-num">1</span>单张 · 牌阵解析</h3>' + r.details.map(function (d, i) {
+        return '<div class="detail-item" data-detail-index="' + i + '" title="点击查看原牌意">' +
+          '<div class="detail-head"><span class="detail-pos">' + esc(d.position) + '</span>' +
+          '<span class="detail-name">' + esc(d.name) + '</span>' +
+          '<span class="detail-orient' + (d.reversed ? ' rev' : '') + '">' + (d.reversed ? '逆位' : '正位') + '</span></div>' +
+          '<div class="tag-row">' + d.keys.map(function (k) { return '<span class="tag">' + esc(k) + '</span>'; }).join('') + '</div>' +
+          '<p class="detail-text">' + esc(d.contextText) + '</p>' +
+        '</div>';
+      }).join('') + '</div>' +
+      // 2) 所有牌 + 牌阵解析
+      '<div class="reading-block"><h3><span class="rb-num">2</span>所有牌 · 牌阵解析</h3>' +
+        '<p>' + esc(r.summary) + '</p><p class="rb-para">' + esc(r.combined) + '</p></div>' +
+      // 3) 根据问题给出结论
+      '<div class="reading-block conclusion"><h3><span class="rb-num">3</span>你的问题 · 结论</h3>' +
+        '<p>' + esc(r.conclusion) + '</p></div>' +
+      // 4) 根据结果给建议
+      '<div class="reading-block"><h3><span class="rb-num">4</span>根据结果 · 建议</h3><ol class="advice-list">' +
+        r.advice.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') +
+      '</ol></div>';
+  }
+
+  function readingToText() {
+    var r = state.reading;
+    if (!r) return '';
+    return '【星语塔罗】\n问题：' + r.question + '\n牌阵：' + r.spread + '\n\n' +
+      '一、单张 · 牌阵解析：\n' +
+      r.details.map(function (d, i) {
+        return (i + 1) + '. [' + d.position + '] ' + d.name + '（' + (d.reversed ? '逆位' : '正位') + '）\n' +
+          '   关键词：' + d.keys.join('、') + '\n   结合本次：' + d.contextText + '\n   原牌意：' + d.text;
+      }).join('\n') +
+      '\n\n二、所有牌 · 牌阵解析：\n' + r.summary + '\n' + r.combined +
+      '\n\n三、你的问题 · 结论：\n' + r.conclusion +
+      '\n\n四、根据结果 · 建议：\n' + r.advice.map(function (a, i) { return (i + 1) + '. ' + a; }).join('\n') +
+      '\n\n（塔罗解读仅供自我探索与娱乐参考）';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast('解读已复制'); }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('解读已复制');
+    } catch (e) {
+      toast('复制失败，请长按选择文字');
+    }
+  }
+
+  $('copyBtn').addEventListener('click', function () { copyText(readingToText()); });
+
+  function resetAll(keepQuestion) {
+    if (!keepQuestion) questionInput.value = '';
+    deckPanel.classList.add('hidden');
+    resultPanel.classList.add('hidden');
+    setupPanel.classList.remove('hidden');
+    readingBlock.classList.add('hidden');
+    tapHint.classList.add('hidden');
+    resultActions.classList.add('hidden');
+    disclaimer.classList.add('hidden');
+    backToSetupBtn.classList.add('hidden');
+    state.picked = [];
+    state.reading = null;
+    state.flipping = false;
+    updateQuestionUI();
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('againBtn').addEventListener('click', function () { resetAll(true); });
+  $('backToSetupBtn').addEventListener('click', function () { resetAll(true); });
+
+  /* ---------- 单张牌详解 ---------- */
+  function meaningRow(label, keys, text, current) {
+    return '<div class="meaning-row' + (current ? ' current' : '') + '">' +
+      '<div class="m-head"><span class="m-label">' + label + '</span>' +
+      (current ? '<span class="m-flag">本次抽到</span>' : '') + '</div>' +
+      '<div class="m-keys">' + esc(keys.join('、')) + '</div>' +
+      '<p>' + esc(text) + '</p>' +
+    '</div>';
+  }
+
+  function cardDetailHTML(d) {
+    var mini = cardHTML({ name: d.name, num: d.num, glyph: d.glyph, reversed: d.reversed }, true);
+    return '<div class="card-detail-head">' +
+        '<div class="mini-card">' + mini + '</div>' +
+        '<div class="card-detail-title"><h4>' + esc(d.name) + '</h4>' +
+          '<div class="sub">' + esc(state.reading.spread) + ' · <b>' + esc(d.position) + '</b><br>' +
+          '本张为 <b>' + (d.reversed ? '逆位' : '正位') + '</b></div></div>' +
+      '</div>' +
+      '<div class="detail-section"><h5>原牌意</h5>' +
+        meaningRow('正位', d.upKeys, d.upText, !d.reversed) +
+        meaningRow('逆位', d.revKeys, d.revText, d.reversed) +
+      '</div>' +
+      '<div class="detail-section"><h5>结合本次解读</h5>' +
+        '<div class="context-box">' +
+          '<span class="context-q">你的问题：' + esc(state.reading.question) + '　|　牌阵位置：' + esc(d.position) + '</span>' +
+          '<p>' + esc(d.contextText) + '</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function openCardDetail(index) {
+    if (!state.reading || !state.reading.details[index]) return;
+    cardModalBody.innerHTML = cardDetailHTML(state.reading.details[index]);
+    cardModal.classList.remove('hidden');
+  }
+  function closeCardDetail() { cardModal.classList.add('hidden'); }
+
+  spreadGrid.addEventListener('click', function (e) {
+    var el = e.target.closest('.tarot-card[data-idx]');
+    if (!el) return;
+    openCardDetail(Number(el.getAttribute('data-idx')));
+  });
+
+  readingBlock.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-detail-index]');
+    if (!el) return;
+    openCardDetail(Number(el.getAttribute('data-detail-index')));
+  });
+
+  $('closeCardModalBtn').addEventListener('click', closeCardDetail);
+  cardModal.addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-close-card') === '1') closeCardDetail();
+  });
+
+  /* ---------- 历史记录 ---------- */
+  function getHistory() {
+    try {
+      var data = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory() {
+    var r = state.reading;
+    var item = {
+      time: Date.now(),
+      question: r.question,
+      spread: r.spread,
+      summary: r.summary,
+      conclusion: r.conclusion,
+      cards: r.details.map(function (d) {
+        return d.position + '｜' + d.name + (d.reversed ? '逆位' : '正位');
+      }).join('  ·  ')
+    };
+    var h = getHistory();
+    h.unshift(item);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 20))); } catch (e) { /* 存储空间不足时忽略 */ }
+  }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function renderHistory() {
+    var h = getHistory();
+    if (!h.length) {
+      historyList.innerHTML = '<div class="empty-history">还没有占卜记录，先抽一次牌吧 ✦</div>';
+      $('clearHistoryBtn').classList.add('hidden');
+      return;
+    }
+    $('clearHistoryBtn').classList.remove('hidden');
+    historyList.innerHTML = h.map(function (item, i) {
+      return '<div class="history-item" data-i="' + i + '">' +
+        '<div class="h-top"><span>' + esc(formatTime(item.time)) + '</span><span>' + esc(item.spread) + '</span></div>' +
+        '<div class="h-q">' + esc(item.question) + '</div>' +
+        '<div class="h-cards">' + esc(item.cards) + '</div>' +
+        '<div class="h-summary">' + esc(item.conclusion || item.summary) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openHistory() {
+    renderHistory();
+    historyModal.classList.remove('hidden');
+  }
+  function closeHistory() { historyModal.classList.add('hidden'); }
+
+  $('historyBtn').addEventListener('click', openHistory);
+  $('closeHistoryBtn').addEventListener('click', closeHistory);
+  historyModal.addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-close') === '1') closeHistory();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeHistory(); closeCardDetail(); }
+  });
+
+  historyList.addEventListener('click', function (e) {
+    var item = e.target.closest('.history-item');
+    if (!item) return;
+    var h = getHistory();
+    var it = h[Number(item.getAttribute('data-i'))];
+    if (!it) return;
+    copyText('【星语塔罗 · 历史记录】\n问题：' + it.question + '\n牌阵：' + it.spread +
+      '\n\n' + it.summary + '\n牌面：' + it.cards);
+  });
+
+  $('clearHistoryBtn').addEventListener('click', function () {
+    if (!window.confirm('确定清空所有占卜记录吗？')) return;
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) { /* 忽略 */ }
+    renderHistory();
+    toast('记录已清空');
+  });
+
+  /* ---------- 启动 ---------- */
+  renderSpreads();
+  updateQuestionUI();
+  setStep(1);
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var HOURS = [
+    '子时（23:00-01:00）', '丑时（01:00-03:00）', '寅时（03:00-05:00）', '卯时（05:00-07:00）',
+    '辰时（07:00-09:00）', '巳时（09:00-11:00）', '午时（11:00-13:00）', '未时（13:00-15:00）',
+    '申时（15:00-17:00）', '酉时（17:00-19:00）', '戌时（19:00-21:00）', '亥时（21:00-23:00）'
+  ];
+  var PALACES = ['命宫', '兄弟宫', '夫妻宫', '子女宫', '财帛宫', '疾厄宫', '迁移宫', '奴仆宫', '官禄宫', '田宅宫', '福德宫', '父母宫'];
+  var WUXING = ['水二局', '木三局', '金四局', '土五局', '火六局'];
+  var HISTORY_KEY = 'ziwei_history_v1';
+
+  var MAIN_STARS = [
+    { name: '紫微', tone: '统筹与担当', good: '定方向、承担主导角色', bad: '独断、好面子', text: '尊贵与统筹之星，适合掌舵和定方向；力量在于组织资源，而不是单打独斗。' },
+    { name: '天机', tone: '机敏与谋划', good: '调整策略、多方案比较', bad: '想太多、反复变动', text: '机敏善谋，利于重新设计路径；但思虑过载时，真正的行动反而会延后。' },
+    { name: '太阳', tone: '付出与显露', good: '主动表达、承担责任', bad: '精力透支、过度曝光', text: '光明与付出之星，宜把想法摊开来说；同时要留意自己是否被消耗得太多。' },
+    { name: '武曲', tone: '执行与结果', good: '推进落实、核算资源', bad: '态度过硬、只看结果', text: '刚毅的财星，重执行与回报；事情能靠它推进，但也容易忽略人的感受。' },
+    { name: '天同', tone: '温和与休整', good: '放缓节奏、修补关系', bad: '拖延、贪图安逸', text: '温和有福之星，适合先安抚情绪与恢复能量；太舒服时也需要给自己一个推力。' },
+    { name: '廉贞', tone: '才艺与情感', good: '发挥创意、坦诚沟通', bad: '情绪牵扯、界限不清', text: '才艺与情感交织，关系中的好感与责任需要分清，才不会被牵着走。' },
+    { name: '天府', tone: '守成与包容', good: '盘点资源、稳健推进', bad: '保守迟缓、逃避变化', text: '稳重包容的库星，擅长管理与守成；变化来临时，需要比平时更灵活一点。' },
+    { name: '太阴', tone: '细腻与积累', good: '长期经营、内在梳理', bad: '情绪暗示、迟疑不定', text: '细腻积累之星，适合长期投入与幕后经营；情绪容易被细节牵动。' },
+    { name: '贪狼', tone: '欲望与才艺', good: '拓展兴趣、把握机会', bad: '分心过度、贪多求快', text: '机会与欲望都强，能打开局面；但选择太多时，边界和优先级就格外重要。' },
+    { name: '巨门', tone: '专业与口舌', good: '深挖问题、核实信息', bad: '多疑争辩、说话太急', text: '适合专业分析与追根究底；开口前多核实一次，能省下大部分误会。' },
+    { name: '天相', tone: '协调与辅佐', good: '配合协作、借力他人', bad: '立场模糊、过度迎合', text: '善于协调与配合，是很好的助推者；别忘了在这件事上保留自己的判断。' },
+    { name: '天梁', tone: '贵人与原则', good: '求助长辈、依循规范', bad: '背负过多、固执己见', text: '荫星与原则之星，容易得到指点或贵人相助；也常把别人的责任揽到自己身上。' },
+    { name: '七杀', tone: '果断与突破', good: '当机立断、打破僵局', bad: '冒进、忽略风险', text: '果断的将星，适合处理需要快刀斩乱麻的局面；节奏越快，越要留好退路。' },
+    { name: '破军', tone: '开创与革新', good: '破旧立新、重新开始', bad: '半途而废、耗费过大', text: '开创与耗星，适合拆掉不再适用的结构；真正难的是把新东西收尾做成。' }
+  ];
+
+  var PALACE_HINTS = [
+    '这件事的核心在你自身的状态与定位，先弄清自己要什么。',
+    '同伴、同辈或协作关系是重要变量，单打独斗并不划算。',
+    '亲密关系或重要合作方的态度，会明显影响推进难度。',
+    '与后辈、创意或需要长期投入的对象有关，急不得。',
+    '资源与金钱是主要考量，先把成本和收益算清楚。',
+    '身心状态与压力是隐藏变量，别在透支时做决定。',
+    '往外走、换环境或对外沟通，会带来新的转机。',
+    '人际网络与身边人的支持程度，决定事情好不好推。',
+    '事业表现与责任分工是当前主线，适合谈结果与位置。',
+    '稳定感、家庭或长期资产是底层需求，别只看眼前。',
+    '精神满足与内在安定，比表面的得失更值得在意。',
+    '长辈、制度或既有规范会给出方向，也可能是限制。'
+  ];
+
+  var SI_HUA_TABLE = {
+    '甲': ['廉贞化禄', '破军化权', '武曲化科', '太阳化忌'],
+    '乙': ['天机化禄', '天梁化权', '紫微化科', '太阴化忌'],
+    '丙': ['天同化禄', '天机化权', '文昌化科', '廉贞化忌'],
+    '丁': ['太阴化禄', '天同化权', '天机化科', '巨门化忌'],
+    '戊': ['贪狼化禄', '太阴化权', '右弼化科', '天机化忌'],
+    '己': ['武曲化禄', '贪狼化权', '天梁化科', '文曲化忌'],
+    '庚': ['太阳化禄', '武曲化权', '太阴化科', '天同化忌'],
+    '辛': ['巨门化禄', '太阳化权', '文曲化科', '文昌化忌'],
+    '壬': ['天梁化禄', '紫微化权', '左辅化科', '武曲化忌'],
+    '癸': ['破军化禄', '巨门化权', '太阴化科', '贪狼化忌']
+  };
+
+  var HUA_EFFECT = {
+    '化禄': '带来机会与资源，是顺势而为的入口。',
+    '化权': '强化主导力与执行力，但也容易变得强势。',
+    '化科': '带来名誉、助力与修正机会，适合学习与合作。',
+    '化忌': '提示卡点、执着与责任压力，是需要先处理的环节。'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  var zQuestionInput = $('zQuestionInput'), zQuestionHint = $('zQuestionHint'), zCharCount = $('zCharCount');
+  var zDateInput = $('zDateInput'), zHourInput = $('zHourInput');
+  var zSetupPanel = $('zSetupPanel'), zChartPanel = $('zChartPanel');
+  var zChartCard = $('zChartCard'), zChartMeta = $('zChartMeta'), zReadingBlock = $('zReadingBlock');
+  var toastEl = $('zToast');
+  var zHistoryModal = $('zHistoryModal'), zHistoryList = $('zHistoryList');
+  var result = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function setStep(n) {
+    var steps = document.querySelectorAll('#view-ziwei .step');
+    for (var i = 0; i < steps.length; i++) {
+      var s = Number(steps[i].getAttribute('data-step'));
+      steps[i].classList.toggle('active', s === n);
+      steps[i].classList.toggle('done', s < n);
+    }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function localToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function defaultHour() {
+    var h = new Date().getHours();
+    return Math.floor(((h + 1) % 24) / 2);
+  }
+
+  function initFields() {
+    zHourInput.innerHTML = HOURS.map(function (h, i) {
+      return '<option value="' + i + '">' + h + '</option>';
+    }).join('');
+    zDateInput.value = localToday();
+    zHourInput.value = String(defaultHour());
+  }
+
+  function updateQuestionUI() {
+    var len = zQuestionInput.value.length;
+    zCharCount.textContent = len;
+    zQuestionHint.textContent = len > 0 ? '问题已记录，将结合星曜解读' : '可留空，直接查看完整紫薇盘';
+    zQuestionHint.classList.remove('error');
+  }
+
+  zQuestionInput.addEventListener('input', updateQuestionUI);
+
+  $('zSampleChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-q]');
+    if (!btn) return;
+    zQuestionInput.value = btn.getAttribute('data-q');
+    updateQuestionUI();
+    zQuestionInput.focus();
+  });
+
+  function calculateChart(dateStr, hourIdx) {
+    var parts = dateStr.split('-');
+    var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+    var yearStem = ((y - 4) % 10 + 10) % 10;
+    var yearBranch = ((y - 4) % 12 + 12) % 12;
+    var dayNum = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    var dayStem = ((dayNum + 4) % 10 + 10) % 10;
+    var dayBranch = ((dayNum + 4) % 12 + 12) % 12;
+    var palaceIdx = ((dayNum + hourIdx * 2) % 12 + 12) % 12;
+    var starAIdx = ((dayNum + hourIdx * 3) % 14 + 14) % 14;
+    var starBIdx = ((dayNum * 5 + hourIdx * 7 + 6) % 14 + 14) % 14;
+    if (starBIdx === starAIdx) starBIdx = (starBIdx + 3) % 14;
+    var wuxingIdx = (yearStem + yearBranch) % 5;
+    var monthStem = ((yearStem * 2 + m) % 10 + 10) % 10;
+
+    return {
+      date: dateStr,
+      hourIdx: hourIdx,
+      hourLabel: HOURS[hourIdx],
+      ganZhi: STEMS[dayStem] + BRANCHES[dayBranch] + '日',
+      yearGan: STEMS[yearStem],
+      monthGan: STEMS[monthStem],
+      wuxing: WUXING[wuxingIdx],
+      palaceIdx: palaceIdx,
+      palace: PALACES[palaceIdx],
+      starA: MAIN_STARS[starAIdx],
+      starB: MAIN_STARS[starBIdx],
+      siHua: SI_HUA_TABLE[STEMS[yearStem]].slice()
+    };
+  }
+
+  // 识别问题主题，便于把星曜结论落到具体领域
+  function detectTopic(q) {
+    var topics = [
+      { label: '感情', words: ['感情','恋爱','爱情','喜欢','表白','复合','分手','暧昧','对象','桃花','婚姻','结婚','相亲','暗恋'] },
+      { label: '工作', words: ['工作','事业','职场','跳槽','升职','面试','老板','同事','创业','辞职','转行','项目','领导'] },
+      { label: '财务', words: ['钱','财','投资','理财','赚钱','收入','生意','开销','债务','买房','奖金'] },
+      { label: '学业', words: ['考试','学习','学业','成绩','考研','留学','毕业','论文','升学','考证'] },
+      { label: '人际', words: ['朋友','人际','家人','父母','孩子','室友','同学','沟通','矛盾'] },
+      { label: '身心', words: ['健康','身体','生病','失眠','压力','焦虑','情绪','心理','状态'] }
+    ];
+    for (var i = 0; i < topics.length; i++) {
+      for (var j = 0; j < topics[i].words.length; j++) {
+        if (q.indexOf(topics[i].words[j]) !== -1) return topics[i];
+      }
+    }
+    return { label: '这件事' };
+  }
+
+  // 有问题时：结合紫薇盘与问题给出一段明确答案
+  function buildAnswer(question, c) {
+    var q = question.length > 24 ? question.slice(0, 24) + '…' : question;
+    var topic = detectTopic(question);
+    var lead = topic.label === '这件事' ? '这件事' : topic.label;
+    var ji = c.siHua.filter(function (x) { return x.indexOf('化忌') !== -1; })[0];
+    var lu = c.siHua.filter(function (x) { return x.indexOf('化禄') !== -1; })[0];
+    var jiStar = ji ? ji.replace('化忌', '') : c.starB.name;
+    var luStar = lu ? lu.replace('化禄', '') : c.starA.name;
+    return '针对「' + q + '」，这张紫薇盘给出的答案是：在' + lead + '上，主线是' +
+      c.starA.tone + '，同时绕不开' + c.starB.tone + '；真正的着力点落在' + c.palace +
+      '——' + PALACE_HINTS[c.palaceIdx] +
+      '可以借「' + luStar + '化禄」打开入口，但得先处理「' + jiStar + '化忌」对应的卡点。' +
+      '结论：此刻更适合' + c.starA.good + '，同时避免' + c.starB.bad +
+      '；把这一步做实，' + lead + '的走向会比现在清晰。';
+  }
+
+  function buildReading(question, c) {
+    var ji = c.siHua.filter(function (x) { return x.indexOf('化忌') !== -1; })[0];
+    var jiStar = ji ? ji.replace('化忌', '') : c.starB.name;
+    var lu = c.siHua.filter(function (x) { return x.indexOf('化禄') !== -1; })[0];
+
+    var summary = (question ? '关于「' + question + '」，' : '') + '紫薇历以 ' + c.date + ' ' + c.hourLabel +
+      ' 起盘：' + c.ganZhi + '，' + c.wuxing + '，年干' + c.yearGan + '。' +
+      '主星「' + c.starA.name + '」与「' + c.starB.name + '」同落' + c.palace +
+      '，四化由「' + c.siHua.join('、') + '」引动。' +
+      '这张盘显示：' + (question ? '此事' : '整体') + '的主线是' + c.starA.tone + '，同时绕不开' + c.starB.tone +
+      '；' + lu + '给了入口，而' + ji + '提示需要先处理的卡点。';
+
+    var advice = [];
+    advice.push('发挥「' + c.starA.name + '」的力量：' + c.starA.good + '。');
+    advice.push('留意「' + ji + '」：' + HUA_EFFECT['化忌'] + '先把这一环理清，其余部分会顺很多。');
+    advice.push('把注意力放回「' + c.palace + '」：' + PALACE_HINTS[c.palaceIdx]);
+    advice.push('本周只选一个能被现实验证的小动作，用结果修正判断，而不是一次性解决全部。');
+
+    return {
+      question: question,
+      answer: question ? buildAnswer(question, c) : '',
+      summary: summary,
+      starText: c.starA.name + '：' + c.starA.text + '\n' + c.starB.name + '：' + c.starB.text,
+      palaceText: c.palace + '：' + PALACE_HINTS[c.palaceIdx] + '星曜落在此宫，说明这件事的着力点就在这里。',
+      huaText: c.siHua.map(function (h) {
+        var kind = h.slice(-2);
+        return h + ' —— ' + (HUA_EFFECT[kind] || '影响此事的能量走向。');
+      }),
+      advice: advice,
+      yi: [c.starA.good, c.starB.good, lu.replace('化禄', '') + '带来的机会'],
+      ji: [c.starA.bad, c.starB.bad, jiStar + '化忌需要面对的部分'],
+      chart: c
+    };
+  }
+
+  function renderChart(c) {
+    var ji = c.siHua.filter(function (x) { return x.indexOf('化忌') !== -1; })[0] || '';
+    var jiStar = ji.replace('化忌', '');
+    var stars = c.starA.name + ' · ' + c.starB.name;
+    var jiMark = (c.starA.name === jiStar || c.starB.name === jiStar) ? '<div class="p-mark">化忌</div>' : '';
+
+    zChartCard.innerHTML =
+      '<div class="chart-info">' +
+        '<div>公历日期<b>' + esc(c.date) + '</b></div>' +
+        '<div>时辰<b>' + esc(c.hourLabel) + '</b></div>' +
+        '<div>干支<b>' + esc(c.ganZhi) + '</b></div>' +
+        '<div>五行局<b>' + esc(c.wuxing) + '</b></div>' +
+      '</div>' +
+      '<div class="palace-grid">' + PALACES.map(function (p, i) {
+        var focus = i === c.palaceIdx;
+        return '<div class="palace' + (focus ? ' focus' : '') + '">' +
+          '<div class="p-name">' + p + '</div>' +
+          (focus ? '<div class="p-star">' + esc(stars) + '</div>' + jiMark : '<div class="p-empty">—</div>') +
+        '</div>';
+      }).join('') + '</div>';
+    zChartMeta.textContent = c.yearGan + '年 · ' + c.monthGan + '月 · 主星落' + c.palace;
+  }
+
+  function renderReading() {
+    var r = result;
+    zReadingBlock.innerHTML =
+      (r.answer ? '<div class="reading-block answer"><h3>' +
+        '<span class="rb-num">✦</span>针对你的问题 · 答案</h3><p>' + esc(r.answer) + '</p></div>' : '') +
+      '<div class="reading-block summary"><h3>整体盘象</h3><p>' + esc(r.summary) + '</p></div>' +
+      '<div class="reading-block"><h3>星曜组合</h3>' +
+        r.starText.split('\n').map(function (line) {
+          var idx = line.indexOf('：');
+          return '<div class="star-line"><strong>' + esc(line.slice(0, idx)) + '</strong><span>' + esc(line.slice(idx + 1)) + '</span></div>';
+        }).join('') +
+      '</div>' +
+      '<div class="reading-block"><h3>宫位提示</h3><p>' + esc(r.palaceText) + '</p></div>' +
+      '<div class="reading-block"><h3>四化引动</h3><ol class="advice-list">' +
+        r.huaText.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') +
+      '</ol></div>' +
+      '<div class="reading-block"><h3>给你的建议</h3><ol class="advice-list">' +
+        r.advice.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') +
+      '</ol></div>' +
+      '<div class="reading-block"><h3>今日宜忌</h3><div class="yiji">' +
+        '<div class="good"><b>宜</b>' + r.yi.map(esc).join('；') + '</div>' +
+        '<div class="bad"><b>忌</b>' + r.ji.map(esc).join('；') + '</div>' +
+      '</div></div>';
+  }
+
+  function toText() {
+    if (!result) return '';
+    return '【紫薇历 · 星语命盘】\n问题：' + (result.question || '（未设定，查看完整盘象）') +
+      '\n日期：' + result.chart.date + ' ' + result.chart.hourLabel +
+      (result.answer ? '\n\n针对你的问题 · 答案：\n' + result.answer : '') +
+      '\n\n' + result.summary +
+      '\n\n星曜组合：\n' + result.starText +
+      '\n\n宫位提示：\n' + result.palaceText +
+      '\n\n四化引动：\n' + result.huaText.map(function (h, i) { return (i + 1) + '. ' + h; }).join('\n') +
+      '\n\n建议：\n' + result.advice.map(function (a, i) { return (i + 1) + '. ' + a; }).join('\n') +
+      '\n\n宜：' + result.yi.join('；') + '\n忌：' + result.ji.join('；') +
+      '\n\n（紫薇历解读用于自我探索与娱乐参考）';
+  }
+
+  /* ---------- 历史记录 ---------- */
+  function getHistory() {
+    try {
+      var data = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory() {
+    var r = result;
+    if (!r) return;
+    var item = {
+      time: Date.now(),
+      question: r.question,
+      date: r.chart.date,
+      hour: r.chart.hourLabel,
+      ganzhi: r.chart.ganZhi,
+      palace: r.chart.palace,
+      stars: r.chart.starA.name + ' · ' + r.chart.starB.name,
+      summary: r.summary
+    };
+    var h = getHistory();
+    h.unshift(item);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 20))); } catch (e) { /* 存储空间不足时忽略 */ }
+  }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function renderHistory() {
+    var h = getHistory();
+    if (!h.length) {
+      zHistoryList.innerHTML = '<div class="empty-history">还没有推演记录，先起一盘吧 ✦</div>';
+      $('zClearHistoryBtn').classList.add('hidden');
+      return;
+    }
+    $('zClearHistoryBtn').classList.remove('hidden');
+    zHistoryList.innerHTML = h.map(function (item, i) {
+      return '<div class="history-item" data-i="' + i + '">' +
+        '<div class="h-top"><span>' + esc(formatTime(item.time)) + '</span><span>' + esc(item.date) + '</span></div>' +
+        '<div class="h-q">' + esc(item.question) + '</div>' +
+        '<div class="h-cards">' + esc(item.ganzhi) + ' · ' + esc(item.stars) + ' · 落' + esc(item.palace) + '</div>' +
+        '<div class="h-summary">' + esc(item.summary) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openHistory() {
+    renderHistory();
+    zHistoryModal.classList.remove('hidden');
+  }
+  function closeHistory() { zHistoryModal.classList.add('hidden'); }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast('解读已复制'); }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      toast('解读已复制');
+    } catch (e) { toast('复制失败，请长按选择文字'); }
+  }
+
+  $('zCastBtn').addEventListener('click', function () {
+    var q = zQuestionInput.value.trim();
+    if (!zDateInput.value) { toast('请选择日期'); zDateInput.focus(); return; }
+
+    var c = calculateChart(zDateInput.value, Number(zHourInput.value));
+    result = buildReading(q, c);
+    saveHistory();
+    zSetupPanel.classList.add('hidden');
+    zChartPanel.classList.remove('hidden');
+    setStep(2);
+    renderChart(c);
+    renderReading();
+    setTimeout(function () { setStep(3); }, 600);
+    zReadingBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('zAgainBtn').addEventListener('click', function () {
+    zChartPanel.classList.add('hidden');
+    zSetupPanel.classList.remove('hidden');
+    result = null;
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  $('zCopyBtn').addEventListener('click', function () { copyText(toText()); });
+
+  $('zHistoryBtn').addEventListener('click', openHistory);
+  $('zCloseHistoryBtn').addEventListener('click', closeHistory);
+  zHistoryModal.addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-close-ziwei-history') === '1') closeHistory();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeHistory();
+  });
+  zHistoryList.addEventListener('click', function (e) {
+    var item = e.target.closest('.history-item');
+    if (!item) return;
+    var h = getHistory();
+    var it = h[Number(item.getAttribute('data-i'))];
+    if (!it) return;
+    copyText('【紫薇历 · 历史记录】\n问题：' + it.question +
+      '\n时间：' + it.date + ' ' + it.hour + '\n\n' + it.summary);
+  });
+  $('zClearHistoryBtn').addEventListener('click', function () {
+    if (!window.confirm('确定清空所有紫薇历记录吗？')) return;
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) { /* 忽略 */ }
+    renderHistory();
+    toast('记录已清空');
+  });
+
+  initFields();
+  updateQuestionUI();
+  setStep(1);
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var tabs = document.querySelectorAll('.bottom-nav .tab');
+  var views = document.querySelectorAll('.view');
+  function closeAllModals() {
+    var modals = document.querySelectorAll('.modal');
+    for (var m = 0; m < modals.length; m++) modals[m].classList.add('hidden');
+  }
+  function show(name) {
+    closeAllModals();
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.toggle('active', views[i].id === 'view-' + name);
+    }
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].classList.toggle('active', tabs[j].getAttribute('data-view') === name);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  for (var k = 0; k < tabs.length; k++) {
+    tabs[k].addEventListener('click', function () { show(this.getAttribute('data-view')); });
+  }
+  var goBtns = document.querySelectorAll('[data-go]');
+  for (var g = 0; g < goBtns.length; g++) {
+    goBtns[g].addEventListener('click', function () { show(this.getAttribute('data-go')); });
+  }
+})();
+</script>
+</body>
+</html>
