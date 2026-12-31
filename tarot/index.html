@@ -745,10 +745,10 @@ body {
 
   /* ---------- 56 张小阿尔卡那 ---------- */
   var SUITS = [
-    { key: 'wands', name: '权杖', glyph: '♣', domain: '行动与事业', advice: '想得再多，不如先做一个小动作；行动会带来新的信息与信心。' },
-    { key: 'cups', name: '圣杯', glyph: '♥', domain: '情感与关系', advice: '诚实表达感受，也留意对方的真实回应；关系里的细节比猜测更重要。' },
-    { key: 'swords', name: '宝剑', glyph: '♠', domain: '思维与沟通', advice: '把事实和情绪分开写下来，沟通前先确认自己真正要说的是什么。' },
-    { key: 'pentacles', name: '星币', glyph: '♦', domain: '现实与资源', advice: '回到可计算的部分：时间、金钱与精力，用具体的数字支撑决定。' }
+    { key: 'wands', name: '权杖', glyph: '♣', domain: '行动与事业', plain: '行动', advice: '想得再多，不如先做一个小动作；行动会带来新的信息与信心。' },
+    { key: 'cups', name: '圣杯', glyph: '♥', domain: '情感与关系', plain: '感情', advice: '诚实表达感受，也留意对方的真实回应；关系里的细节比猜测更重要。' },
+    { key: 'swords', name: '宝剑', glyph: '♠', domain: '思维与沟通', plain: '沟通', advice: '把事实和情绪分开写下来，沟通前先确认自己真正要说的是什么。' },
+    { key: 'pentacles', name: '星币', glyph: '♦', domain: '现实与资源', plain: '钱和现实', advice: '回到可计算的部分：时间、金钱与精力，用具体的数字支撑决定。' }
   ];
 
   var RANKS = [
@@ -1575,54 +1575,64 @@ body {
     return q.length > 26 ? q.slice(0, 26) + '…' : q;
   }
 
-  function contextExplanation(card, position, spreadId, q) {
-    var base = card.reversed ? card.revText : card.upText;
-    var sq = shortQuestion(q);
-    var prefix = '关于「' + sq + '」，这张牌在「' + position + '」位置上提示：';
-    var suffix = '';
+  /* ---------- 大白话牌意：每张牌一句话，正位 / 逆位 ---------- */
+  var PLAIN_MAJOR = {
+    '愚者': ['适合重新开始，先迈出第一步', '别冲动也别拖着，先定好方向'],
+    '魔术师': ['条件都齐了，现在就能动手', '精力有点散，先专注一件事'],
+    '女祭司': ['先别急着问别人，安静听听自己的感觉', '外界声音太吵，给自己留点独处时间'],
+    '女皇': ['慢慢来，照顾好自己也照顾关系', '付出太多或太累，先补回自己的状态'],
+    '皇帝': ['定好规矩和边界，事情就稳了', '别太较真，也别完全没规矩'],
+    '教皇': ['找有经验的人问一问，少走弯路', '别盲从别人，先分辨适不适合自己'],
+    '恋人': ['跟着真心选，心意一致就顺了', '回避了关键对话，先讲清自己看重什么'],
+    '战车': ['目标定准，加把劲往前冲', '越急越乱，先停下来校准方向'],
+    '力量': ['温柔地坚持，比硬撑更有用', '情绪快盖过理智了，先稳住状态'],
+    '隐者': ['退一步独处会儿，答案会自己浮出来', '别把自己关起来，找信得过的人聊聊'],
+    '命运之轮': ['转机在靠近，顺势把握就好', '别抗拒变化，越抓着旧的越累'],
+    '正义': ['把事实摆清楚，公平地做决定', '信息还不够全，先别急着下结论'],
+    '倒吊人': ['先暂停一下，换个角度看会有出路', '干等没用，想想还值不值得继续'],
+    '死神': ['该结束的让它结束，才有新的开始', '抓着不放的是旧习惯，试着松手'],
+    '节制': ['放慢节奏，不急不躁最稳妥', '有点走极端，先做件让节奏回稳的小事'],
+    '恶魔': ['看清什么在拖住你，才有机会松开', '已经意识到问题了，下一步是真正行动'],
+    '高塔': ['变化来得突然，但清掉了不稳的东西', '问题一直拖着，不如主动面对'],
+    '星星': ['最难的时候过去了，希望正在回来', '信心有点低，先照顾好眼前'],
+    '月亮': ['信息还不全，先别急着定', '迷雾在散，真相会慢慢清楚'],
+    '太阳': ['事情会变明朗，心情也会变好', '好消息晚一点到，别把期待抬太高'],
+    '审判': ['做个诚实的总结，然后重新开始', '别老怪自己，允许自己再来一次'],
+    '世界': ['这件事快圆满了，可以收个尾', '差最后一步，把没做完的补齐']
+  };
 
-    if (spreadId === 'one') {
-      prefix = '针对「' + sq + '」，这张牌作为唯一指引，直接给出方向：';
-      suffix = '把它当作此刻最值得留意的一件事。';
-    } else if (spreadId === 'duo') {
-      if (position === '当前状况') {
-        prefix = '在「' + sq + '」这件事上，这张牌描述的是你当下的真实状态：';
-        suffix = '先承认这个现状，才谈得上改变。';
-      } else {
-        prefix = '针对「' + sq + '」，这张牌给出的行动建议是：';
-        suffix = '试着把它落到一件本周可做的小事上。';
-      }
-    } else if (spreadId === 'three') {
-      if (position === '过去') {
-        prefix = '回看「' + sq + '」的来路，这张牌说明过去的经验如何影响了现在：';
-        suffix = '那段经历仍在你今天的判断里起作用。';
-      } else if (position === '现在') {
-        prefix = '关于「' + sq + '」，这张牌呈现的是此刻的核心状态：';
-        suffix = '你现在的感受与位置，正是下一步的起点。';
-      } else {
-        prefix = '顺着「' + sq + '」往下走，这张牌提示接下来可能出现的走向：';
-        suffix = '它是趋势而非定局，你的选择仍会改变它。';
-      }
+  var PLAIN_RANK = {
+    'A':  ['{d}上出现新机会，可以试着开始', '{d}上的新想法还不成熟，先别急'],
+    '2':  ['{d}要做选择，先定一个优先级', '想兼顾太多，先挑最重要的一个'],
+    '3':  ['{d}上有了起色，找人一起更快', '进度慢了点，先对齐一下步骤'],
+    '4':  ['{d}上稳下来了，适合巩固和歇一歇', '有点停滞，加一点小变化就好'],
+    '5':  ['{d}上遇到摩擦，稳住别硬碰', '矛盾在缓和，别把不满憋在心里'],
+    '6':  ['付出有回应，也接受别人的帮忙', '付出和回报不对等，先把边界说清'],
+    '7':  ['守住立场，坚持会换来结果', '撑得有点累，想想哪些可以放下'],
+    '8':  ['{d}上节奏变快，趁势跟上', '推进断断续续，先理顺卡住的小环节'],
+    '9':  ['快到终点了，再耐心撑一下', '越接近越焦虑，可以找人帮一把'],
+    '10': ['{d}到了一个节点，别一个人全扛', '担子太重，放下不属于你的部分'],
+    'P':  ['{d}上有新消息，从小规模试试', '消息来得慢，先把注意力收回来'],
+    'N':  ['{d}该动起来了，主动推进更有效', '节奏不太对，先校准方向再加速'],
+    'Q':  ['{d}上多顾及彼此，也别委屈自己', '照顾别人过头，先稳住自己的状态'],
+    'K':  ['{d}上你来拿主意，果断一点', '控制感变弱，把规则和分工说清楚']
+  };
+
+  function plainMeaning(card) {
+    var text;
+    if (card.arcana === 'major') {
+      var pair = PLAIN_MAJOR[card.name];
+      text = pair ? pair[card.reversed ? 1 : 0] : (card.reversed ? card.revText : card.upText);
     } else {
-      var crossMap = {
-        '核心现状': ['关于「{q}」，这是整件事的核心：', ''],
-        '阻碍与挑战': ['在「{q}」中，真正挡在前面的是：', ''],
-        '潜意识': ['你未必说出口、却在影响「{q}」的是：', ''],
-        '过去的影响': ['过去发生的事，仍在塑造你对「{q}」的判断：', ''],
-        '意识目标': ['你意识里真正想要、并用来判断「{q}」的标准是：', ''],
-        '近期未来': ['短期内，「{q}」会朝这个方向显化：', ''],
-        '自我态度': ['面对「{q}」，你此刻的态度是：', ''],
-        '外部环境': ['身边的人和现实条件，正在这样影响「{q}」：', ''],
-        '希望与恐惧': ['对「{q}」，你内心最期待也最担心的是：', ''],
-        '最终结果': ['如果沿着现在的路走下去，「{q}」倾向于这样的结果：', '结果并非写死，它是当前能量下的投影。']
-      };
-      var m = crossMap[position];
-      if (m) {
-        prefix = m[0].replace('{q}', sq);
-        suffix = m[1];
-      }
+      var tpl = PLAIN_RANK[card.num];
+      var d = card.suit && card.suit.plain ? card.suit.plain : '这件事';
+      text = tpl ? tpl[card.reversed ? 1 : 0].replace(/\{d\}/g, d) : (card.reversed ? card.revText : card.upText);
     }
-    return prefix + base + suffix;
+    return text;
+  }
+
+  function contextExplanation(card) {
+    return plainMeaning(card);
   }
 
   // 从问题里识别主题，让结论与建议更贴合提问场景
@@ -1644,119 +1654,76 @@ body {
   }
 
   function tendencyOf(score) {
-    if (score >= 0.7) return { label: '明朗向好', tone: 'good', text: '牌面信号相当清晰，条件与时机都在朝有利方向靠拢，值得顺势推进。' };
-    if (score >= 0.35) return { label: '温和向好', tone: 'good', text: '整体氛围正往好的方向走，只是节奏不快，稳住步伐就能看到回报。' };
-    if (score >= 0) return { label: '吉凶参半', tone: 'mid', text: '有利与不利的因素同时存在，结果走向很大程度取决于你接下来怎么选。' };
-    if (score >= -0.4) return { label: '略有阻力', tone: 'bad', text: '牌面提示眼下有卡点，硬推效果有限，先把阻碍理清再谈进展。' };
-    return { label: '阻力明显', tone: 'bad', text: '当前能量偏阻滞，强求反而消耗；先处理内外障碍，再谈结果。' };
+    if (score >= 0.7) return { label: '明朗向好', tone: 'good', short: '可以放心往前做', text: '条件不错，顺着现在的节奏推进就好。' };
+    if (score >= 0.35) return { label: '温和向好', tone: 'good', short: '可以做，慢慢来', text: '方向是好的，只是节奏不快，不用急。' };
+    if (score >= 0) return { label: '吉凶参半', tone: 'mid', short: '有机会，也有要处理的地方', text: '好处和卡点都有，先把能控制的部分做好。' };
+    if (score >= -0.4) return { label: '略有阻力', tone: 'bad', short: '先别硬推，理顺再动', text: '眼下有几处卡点，先解决它们再往前走。' };
+    return { label: '阻力明显', tone: 'bad', short: '先缓一缓，别勉强', text: '现在推起来费劲，先放一放、缓口气。' };
   }
 
   function cardTag(c) { return '「' + c.name + (c.reversed ? '·逆位' : '·正位') + '」'; }
   function cardKeys(c, n) { return (c.reversed ? c.rev : c.up).slice(0, n || 2).join('、'); }
 
-  // 所有牌合起来，结合牌阵的整体解析
-  function buildCombined(spread, cards, tend, dominant) {
-    var c = cards.map(function (x) { return cardTag(x) + '（' + cardKeys(x) + '）'; });
-    var s = '';
+  // 所有牌合起来，用大白话串成一句
+  function buildCombined(spread, cards, tend) {
+    var rev = cards.filter(function (x) { return x.reversed; }).length;
+    var revLine = rev === 0 ? '这几张都是正位，整体比较顺。'
+      : (rev === 1 ? '有 1 张逆位，留意其中一处卡点就好。'
+        : '有 ' + rev + ' 张逆位，中间有几处需要先理顺。');
+    var chain;
     if (spread.id === 'one') {
-      s = '牌阵只有一张牌，焦点因此非常集中：' + c[0] + '把核心讯息落在「' + cardKeys(cards[0], 3) + '」上。' +
-        (cards[0].reversed ? '逆位提醒你留意被自己忽略的那一面，答案往往藏在反面。' : '正位鼓励你顺着这股能量直接行动。');
+      chain = '就一张牌，答案很直接：' + cardKeys(cards[0], 2) + '。';
     } else if (spread.id === 'duo') {
-      s = '现状牌' + c[0] + '与建议牌' + c[1] + '彼此呼应：' +
-        (cards[1].reversed ? '建议牌逆位，说明此刻不宜贸然出击，先把内在节奏调顺。' : '建议牌正位，给出一个此刻就能着手的方向。') +
-        '两张牌合看，' + tend.label + '。';
+      chain = '眼下偏「' + cardKeys(cards[0], 2) + '」，下一步往「' + cardKeys(cards[1], 2) + '」走。';
     } else if (spread.id === 'three') {
-      s = '时间线从过去' + c[0] + '，走到现在' + c[1] + '，再指向未来' + c[2] + '。' +
-        (cards[2].reversed ? '未来牌逆位，这个走向仍有变数，别把它当成写好的结局。' : '未来牌正位，若维持当前节奏，结果趋于明朗。') +
-        '整条脉络' + tend.label + '。';
+      chain = '过去「' + cardKeys(cards[0], 2) + '」→ 现在「' + cardKeys(cards[1], 2) + '」→ 接下来「' + cardKeys(cards[2], 2) + '」。';
     } else {
-      s = '十张牌铺开一幅全景：核心是' + c[0] + '，阻碍来自' + c[1] + '，潜意识里' + c[2] + '在悄悄发力；' +
-        '外部环境' + c[7] + '，最终结果指向' + c[9] + '。' +
-        '几张关键牌连起来看，' + tend.label + '，重点是把卡点逐一理顺。';
+      chain = '核心是「' + cardKeys(cards[0], 2) + '」，卡在「' + cardKeys(cards[1], 2) + '」，最后指向「' + cardKeys(cards[9], 2) + '」。';
     }
-    if (dominant) {
-      var suit = SUITS.filter(function (x) { return x.name === dominant; })[0];
-      s += '「' + dominant + '」在牌组中最突出，说明主战场在' + (suit ? suit.domain : '现实层面') + '。';
-    }
-    return s;
+    return revLine + chain + '简单说：' + tend.short + '。';
   }
 
-  // 根据问题与牌面给出明确结论
+  // 根据问题与牌面给出一句话结论
   function buildConclusion(topic, tend, cards) {
-    var last = cards[cards.length - 1];
     var lead = topic.label === '这件事' ? '关于这件事' : '在' + topic.label + '上';
-    var tail = tend.tone === 'good'
-      ? '方向是对的，继续往前走，别在中途自我怀疑。'
-      : (tend.tone === 'mid'
-        ? '与其急着要答案，不如先把能掌控的部分做到位，局面会跟着清晰。'
-        : '当下不宜硬推，先卸掉多余的负担、理清卡点，再重新出发。');
-    return lead + '，牌面给出的结论是：' + tend.text +
-      '收尾的' + cardTag(last) + '把落点放在「' + cardKeys(last, 3) + '」——' + tail;
+    return lead + '，' + tend.short + '。' + tend.text;
   }
 
-  // 根据结果给出建议
-  function buildAdvice(topic, tend, dominant, rev, cards) {
-    var list = [];
-    if (dominant) {
-      var suit = SUITS.filter(function (x) { return x.name === dominant; })[0];
-      list.push('重心放在「' + (suit ? suit.domain : dominant) + '」：' + (suit ? suit.advice : '从最具体的一环开始推进。'));
+  // 根据结果给出 2-3 条能直接照做的建议
+  function buildAdvice(topic, tend, rev, cards) {
+    var topicAction = {
+      '感情': '找个轻松的时候，把真实感受直接说清楚，少猜、多确认。',
+      '工作': '把下一步拆成这周能做完的一件小事，先做出结果。',
+      '财务': '把收入和开销算一遍，大额花销先缓一缓。',
+      '学业': '每天固定一小段专注时间，比临时突击更管用。',
+      '人际': '先听对方把话说完，再表达自己的想法。',
+      '身心': '先睡好、吃好、留点独处时间，状态稳了再谈别的。',
+      '这件事': '写下最想达成的一件事，先做其中最小的一步。'
+    };
+    var list = [topicAction[topic.label] || topicAction['这件事']];
+    var revs = cards.filter(function (c) { return c.reversed; });
+    if (revs.length) {
+      var ks = [];
+      revs.forEach(function (c) { if (ks.length < 2) ks.push('「' + cardKeys(c, 1) + '」'); });
+      list.push('留意' + ks.join('、') + '对应的地方，先从这里下手。');
     } else {
-      list.push('这次全是大阿尔卡那，议题偏阶段性转变。留出时间沉淀，比立刻要结果更重要。');
-    }
-    if (rev >= Math.ceil(cards.length / 2)) {
-      list.push('逆位偏多，先做减法：列出真正能控制的事，其余的暂时放下。');
-    } else if (rev > 0) {
-      list.push('找到那张逆位牌对应的环节，它往往就是整件事的突破口。');
-    } else {
-      list.push('牌面顺畅，正适合把握这段推进窗口，把想做的事往前挪一步。');
+      list.push('牌面顺畅，趁现在状态好，把计划往前推一步。');
     }
     if (tend.tone === 'bad') {
-      list.push('现在别急着做决定，给自己一个缓冲期，等情绪和事实都稳定下来再定。');
+      list.push('先别急着拍板，给自己一两天缓冲，等情绪和事实都稳下来再定。');
+    } else if (list.length < 3) {
+      list.push('做完这一步再看反馈，比反复想更有用。');
     }
-    var last = cards[cards.length - 1];
-    list.push('收尾牌' + cardTag(last) + '提醒你：' + (last.reversed ? last.revText : last.upText));
-    list.push('最后，把它落成本周就能验证的一个小行动，用现实反馈代替反复猜测。');
-    return list;
+    return list.slice(0, 3);
   }
 
   function buildReading(q, spread, cards) {
     var rev = cards.filter(function (c) { return c.reversed; }).length;
-    var majors = cards.filter(function (c) { return c.arcana === 'major'; }).length;
-    var suitCount = {};
-    cards.forEach(function (c) {
-      if (c.suit) suitCount[c.suit.name] = (suitCount[c.suit.name] || 0) + 1;
-    });
-    var dominant = null, domCount = 0;
-    Object.keys(suitCount).forEach(function (k) {
-      if (suitCount[k] > domCount) { domCount = suitCount[k]; dominant = k; }
-    });
-
     var score = cards.reduce(function (s, c) {
       return s + (c.reversed ? -0.55 : 1) + (c.arcana === 'major' ? 0.15 : 0);
     }, 0) / cards.length;
-    var tone = score > 0.6 ? '明亮而积极' : (score < 0.15 ? '偏向内省与调整' : '稳步向前');
     var tend = tendencyOf(score);
     var topic = detectTopic(q);
-
-    var majorLine;
-    if (majors === 0) {
-      majorLine = '牌面全部由小阿尔卡那组成，说明这件事更像日常层面的推进，关键在具体行动与选择。';
-    } else if (majors >= Math.ceil(cards.length / 2)) {
-      majorLine = '大阿尔卡那占比很高，说明这个议题触及更深层的生命课题，外在结果之外更关乎内在转变。';
-    } else {
-      majorLine = '大小牌比例均衡，既有现实层面的推进，也有内在课题在同步作用。';
-    }
-    var revLine;
-    if (rev === 0) {
-      revLine = '所有牌均为正位，能量流动相对顺畅，可以把握当下的推进窗口。';
-    } else if (rev === 1) {
-      revLine = '有一张逆位，提示某个环节仍在酝酿，别急着强求结果。';
-    } else {
-      revLine = '共有 ' + rev + ' 张逆位，说明内部阻力不小；先处理卡点，再谈推进。';
-    }
-
-    var summary = '关于「' + q + '」，' + spread.name + '抽出了 ' + cards.length + ' 张牌，其中大阿尔卡那 ' +
-      majors + ' 张、逆位 ' + rev + ' 张。' + majorLine + revLine + '牌面整体能量' + tone + '。';
 
     var details = cards.map(function (c, i) {
       return {
@@ -1771,28 +1738,21 @@ body {
         revText: c.revText,
         glyph: c.glyph,
         num: c.num,
-        contextText: contextExplanation(c, spread.positions[i], spread.id, q)
+        contextText: contextExplanation(c)
       };
     });
 
-    // 1) 单张 + 牌阵解析：逐张结合其所在位置与你的问题
-    var singles = details.map(function (d, i) {
+    var singles = details.map(function (d) {
       return d.position + '｜' + d.name + (d.reversed ? '（逆位）' : '（正位）') + '：' + d.contextText;
     });
-
-    // 2) 所有牌 + 牌阵解析：把整组牌串起来看
-    var combined = buildCombined(spread, cards, tend, dominant);
-
-    // 3) 根据问题给出一段结论
+    var combined = buildCombined(spread, cards, tend);
     var conclusion = buildConclusion(topic, tend, cards);
-
-    // 4) 根据结果给建议
-    var advice = buildAdvice(topic, tend, dominant, rev, cards);
+    var advice = buildAdvice(topic, tend, rev, cards);
 
     return {
       question: q,
       spread: spread.name,
-      summary: summary,
+      summary: combined,
       details: details,
       singles: singles,
       combined: combined,
@@ -1804,8 +1764,8 @@ body {
   function renderReading() {
     var r = state.reading;
     readingBlock.innerHTML =
-      // 1) 单张 + 牌阵解析
-      '<div class="reading-block"><h3><span class="rb-num">1</span>单张 · 牌阵解析</h3>' + r.details.map(function (d, i) {
+      // 1) 每张牌说了什么
+      '<div class="reading-block"><h3><span class="rb-num">1</span>每张牌说了什么</h3>' + r.details.map(function (d, i) {
         return '<div class="detail-item" data-detail-index="' + i + '" title="点击查看原牌意">' +
           '<div class="detail-head"><span class="detail-pos">' + esc(d.position) + '</span>' +
           '<span class="detail-name">' + esc(d.name) + '</span>' +
@@ -1814,14 +1774,14 @@ body {
           '<p class="detail-text">' + esc(d.contextText) + '</p>' +
         '</div>';
       }).join('') + '</div>' +
-      // 2) 所有牌 + 牌阵解析
-      '<div class="reading-block"><h3><span class="rb-num">2</span>所有牌 · 牌阵解析</h3>' +
-        '<p>' + esc(r.summary) + '</p><p class="rb-para">' + esc(r.combined) + '</p></div>' +
-      // 3) 根据问题给出结论
-      '<div class="reading-block conclusion"><h3><span class="rb-num">3</span>你的问题 · 结论</h3>' +
+      // 2) 合起来看
+      '<div class="reading-block"><h3><span class="rb-num">2</span>合起来看</h3>' +
+        '<p>' + esc(r.combined) + '</p></div>' +
+      // 3) 一句话结论
+      '<div class="reading-block conclusion"><h3><span class="rb-num">3</span>一句话结论</h3>' +
         '<p>' + esc(r.conclusion) + '</p></div>' +
-      // 4) 根据结果给建议
-      '<div class="reading-block"><h3><span class="rb-num">4</span>根据结果 · 建议</h3><ol class="advice-list">' +
+      // 4) 接下来怎么做
+      '<div class="reading-block"><h3><span class="rb-num">4</span>接下来怎么做</h3><ol class="advice-list">' +
         r.advice.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') +
       '</ol></div>';
   }
@@ -1830,14 +1790,14 @@ body {
     var r = state.reading;
     if (!r) return '';
     return '【星语塔罗】\n问题：' + r.question + '\n牌阵：' + r.spread + '\n\n' +
-      '一、单张 · 牌阵解析：\n' +
+      '一、每张牌说了什么：\n' +
       r.details.map(function (d, i) {
         return (i + 1) + '. [' + d.position + '] ' + d.name + '（' + (d.reversed ? '逆位' : '正位') + '）\n' +
-          '   关键词：' + d.keys.join('、') + '\n   结合本次：' + d.contextText + '\n   原牌意：' + d.text;
+          '   ' + d.contextText;
       }).join('\n') +
-      '\n\n二、所有牌 · 牌阵解析：\n' + r.summary + '\n' + r.combined +
-      '\n\n三、你的问题 · 结论：\n' + r.conclusion +
-      '\n\n四、根据结果 · 建议：\n' + r.advice.map(function (a, i) { return (i + 1) + '. ' + a; }).join('\n') +
+      '\n\n二、合起来看：\n' + r.combined +
+      '\n\n三、一句话结论：\n' + r.conclusion +
+      '\n\n四、接下来怎么做：\n' + r.advice.map(function (a, i) { return (i + 1) + '. ' + a; }).join('\n') +
       '\n\n（塔罗解读仅供自我探索与娱乐参考）';
   }
 
@@ -1905,13 +1865,13 @@ body {
           '<div class="sub">' + esc(state.reading.spread) + ' · <b>' + esc(d.position) + '</b><br>' +
           '本张为 <b>' + (d.reversed ? '逆位' : '正位') + '</b></div></div>' +
       '</div>' +
-      '<div class="detail-section"><h5>原牌意</h5>' +
+      '<div class="detail-section"><h5>牌本身的意思</h5>' +
         meaningRow('正位', d.upKeys, d.upText, !d.reversed) +
         meaningRow('逆位', d.revKeys, d.revText, d.reversed) +
       '</div>' +
-      '<div class="detail-section"><h5>结合本次解读</h5>' +
+      '<div class="detail-section"><h5>放在这次的含义</h5>' +
         '<div class="context-box">' +
-          '<span class="context-q">你的问题：' + esc(state.reading.question) + '　|　牌阵位置：' + esc(d.position) + '</span>' +
+          '<span class="context-q">你的问题：' + esc(shortQuestion(state.reading.question)) + '　|　位置：' + esc(d.position) + '</span>' +
           '<p>' + esc(d.contextText) + '</p>' +
         '</div>' +
       '</div>';
@@ -2012,7 +1972,7 @@ body {
     var it = h[Number(item.getAttribute('data-i'))];
     if (!it) return;
     copyText('【星语塔罗 · 历史记录】\n问题：' + it.question + '\n牌阵：' + it.spread +
-      '\n\n' + it.summary + '\n牌面：' + it.cards);
+      '\n\n' + (it.conclusion || it.summary) + '\n牌面：' + it.cards);
   });
 
   $('clearHistoryBtn').addEventListener('click', function () {
